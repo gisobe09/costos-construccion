@@ -1,0 +1,218 @@
+<style>
+:root{--bg:#fafafa;--card:#fff;--text:#1a1a1a;--muted:#666;--accent:#2563eb;--border:#e5e7eb;--green:#059669;--red:#dc2626;--amber:#d97706}
+@media(prefers-color-scheme:dark){:root{--bg:#111;--card:#1a1a1a;--text:#e5e5e5;--muted:#999;--accent:#60a5fa;--border:#333;--green:#34d399;--red:#f87171;--amber:#fbbf24}}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.container{max-width:1100px;margin:0 auto;padding:24px 16px}
+h1{font-size:22px;font-weight:600;margin-bottom:4px}
+.subtitle{font-size:14px;color:var(--muted);margin-bottom:24px}
+.tabs{display:flex;gap:4px;margin-bottom:24px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:0}
+.tab{padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--muted);border-bottom:2px solid transparent;transition:all .2s}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab:hover{color:var(--text)}
+.grid{display:grid;gap:12px;margin-bottom:24px}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.metric{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.metric .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.metric .value{font-size:22px;font-weight:600;margin-top:2px}
+.metric .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
+.card h2{font-size:16px;font-weight:600;margin-bottom:12px}
+.card h3{font-size:14px;font-weight:600;margin-bottom:8px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--border)}
+th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase}
+.tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+.tag-green{background:#d1fae5;color:#065f46}
+.tag-amber{background:#fef3c7;color:#92400e}
+.tag-red{background:#fee2e2;color:#991b1b}
+@media(prefers-color-scheme:dark){.tag-green{background:#064e3b;color:#6ee7b7}.tag-amber{background:#78350f;color:#fde68a}.tag-red{background:#7f1d1d;color:#fca5a5}}
+.heatmap{display:grid;gap:2px;margin-top:8px}
+.heatmap-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;border-radius:4px;min-height:48px}
+.section{display:none}.section.active{display:block}
+.chart-container{width:100%;height:320px;position:relative}
+canvas{width:100%!important;height:100%!important}
+.insight{padding:12px 16px;border-left:3px solid var(--accent);background:var(--card);border-radius:0 8px 8px 0;margin:12px 0;font-size:13px}
+.insight strong{color:var(--accent)}
+.toggle-group{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.toggle-btn{padding:4px 12px;font-size:12px;border:1px solid var(--border);border-radius:16px;cursor:pointer;background:var(--card);color:var(--muted);transition:all .15s}
+.toggle-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+</style>
+
+<div class="container">
+<h1>EDA — Gestión de costos operativos</h1>
+<p class="subtitle">Análisis exploratorio de datos · 3,530 observaciones diarias · Ene 2010 – Ago 2023</p>
+
+<div class="tabs" id="tabs"></div>
+<div id="content"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const D={ts:[{d:"2010-01",X:77.01,Y:547,Z:2234.32,E1:451.82,E2:945.19},{d:"2010-02",X:74.79,Y:538,Z:2048.57,E1:444.14,E2:886.58},{d:"2010-03",X:79.93,Y:606.63,Z:2204.13,E1:501.01,E2:965.71},{d:"2010-04",X:85.75,Y:682.98,Z:2313.08,E1:562.12,E2:1025.76},{d:"2010-05",X:77,Y:679.64,Z:2048.67,E1:558.78,E2:932.17},{d:"2010-06",X:75.66,Y:614.2,Z:1931.02,E1:507.04,E2:871.68},{d:"2010-07",X:75.36,Y:606.14,Z:1987.78,E1:498.32,E2:884.82},{d:"2010-08",X:77.11,Y:632.05,Z:2116.08,E1:520.49,E2:941.94},{d:"2010-09",X:78.42,Y:627.05,Z:2161.44,E1:517.26,E2:959.61},{d:"2010-10",X:83.54,Y:594.64,Z:2346.07,E1:491.79,E2:1007.99},{d:"2010-11",X:86.16,Y:612.84,Z:2332.56,E1:508.73,E2:1008.2},{d:"2010-12",X:92.25,Y:621.96,Z:2358.73,E1:518.36,E2:1025.54},{d:"2011-01",X:96.91,Y:670.71,Z:2439.33,E1:560.64,E2:1066.8},{d:"2011-02",X:104.03,Y:742.25,Z:2507.75,E1:610.51,E2:1116.15},{d:"2011-03",X:114.67,Y:719.89,Z:2552.18,E1:598.61,E2:1129.13},{d:"2011-04",X:123.09,Y:715,Z:2668.47,E1:593.81,E2:1164.88},{d:"2011-05",X:114.52,Y:699.77,Z:2601.05,E1:582.97,E2:1144.69},{d:"2011-06",X:113.9,Y:694.32,Z:2555.99,E1:576.5,E2:1123.32},{d:"2011-07",X:116.75,Y:687.26,Z:2511.6,E1:576.1,E2:1105.78},{d:"2011-08",X:109.93,Y:702.72,Z:2390.79,E1:584.35,E2:1062.44},{d:"2011-09",X:109.9,Y:706.14,Z:2296.31,E1:587.69,E2:1034.76},{d:"2011-10",X:108.79,Y:664.29,Z:2171.85,E1:552.04,E2:978.73},{d:"2011-11",X:110.49,Y:606.82,Z:2076.17,E1:509.02,E2:928.77},{d:"2011-12",X:107.72,Y:609.88,Z:2019.04,E1:512.38,E2:914.01},{d:"2012-01",X:111.45,Y:615.71,Z:2143.82,E1:519.78,E2:960.37},{d:"2012-02",X:119.06,Y:634.88,Z:2203.55,E1:532.14,E2:986.8},{d:"2012-03",X:124.54,Y:647.27,Z:2183.43,E1:542.92,E2:980.98},{d:"2012-04",X:120.49,Y:646.62,Z:2047.54,E1:536.66,E2:937.76},{d:"2012-05",X:110.29,Y:629.78,Z:2001.27,E1:522.94,E2:911.58},{d:"2012-06",X:95.93,Y:605.71,Z:1890.24,E1:500.34,E2:861.42},{d:"2012-07",X:102.72,Y:578.3,Z:1873.82,E1:482.6,E2:853.14},{d:"2012-08",X:112.68,Y:539.02,Z:1839.66,E1:453.41,E2:826.68},{d:"2012-09",X:113.03,Y:510.12,Z:2053.49,E1:428.02,E2:892.98},{d:"2012-10",X:111.52,Y:526.63,Z:1976.37,E1:444.7,E2:871.04},{d:"2012-11",X:109.53,Y:539.2,Z:1942.69,E1:453.95,E2:862.18},{d:"2012-12",X:109.2,Y:544.5,Z:2084.15,E1:458.5,E2:913.93},{d:"2013-01",X:112.32,Y:583.98,Z:2039.34,E1:490.29,E2:915.07},{d:"2013-02",X:116.07,Y:610.62,Z:2055.49,E1:515.8,E2:926.78},{d:"2013-03",X:109.54,Y:599.38,Z:1912.78,E1:499.14,E2:875.08},{d:"2013-04",X:103.42,Y:556.48,Z:1856.48,E1:464,E2:833.09},{d:"2013-05",X:103.28,Y:525.65,Z:1829.75,E1:439.21,E2:814.16},{d:"2013-06",X:103.34,Y:505.38,Z:1816,E1:421.82,E2:805.3},{d:"2013-07",X:107.43,Y:509.57,Z:1767.36,E1:430.14,E2:798.68},{d:"2013-08",X:110.45,Y:530.23,Z:1815.06,E1:443.78,E2:818.93},{d:"2013-09",X:111.25,Y:541.67,Z:1759.15,E1:454.87,E2:803.43},{d:"2013-10",X:109.44,Y:525.76,Z:1810.8,E1:442.05,E2:812.09},{d:"2013-11",X:107.9,Y:520.12,Z:1749.54,E1:439.25,E2:790.97},{d:"2013-12",X:110.7,Y:523.57,Z:1739.62,E1:443.3,E2:794.76},{d:"2014-01",X:107.28,Y:529.35,Z:1728.21,E1:445.23,E2:790.44},{d:"2014-02",X:108.83,Y:527.5,Z:1692.76,E1:443.07,E2:776.76},{d:"2014-03",X:107.75,Y:520.6,Z:1712.56,E1:438.86,E2:781.71},{d:"2014-04",X:108.09,Y:519.64,Z:1811.14,E1:438.28,E2:816.5},{d:"2014-05",X:109.24,Y:512.5,Z:1750.16,E1:431.79,E2:793.33},{d:"2014-06",X:111.97,Y:505.83,Z:1833.96,E1:431.09,E2:817.6},{d:"2014-07",X:108.19,Y:505.22,Z:1945.11,E1:426.97,E2:852.74},{d:"2014-08",X:103.4,Y:506.07,Z:2032.5,E1:424.67,E2:879.32},{d:"2014-09",X:98.57,Y:495.23,Z:1991.47,E1:416.52,E2:857.58},{d:"2014-10",X:88.05,Y:480,Z:1937.92,E1:403.07,E2:835.51},{d:"2014-11",X:79.63,Y:470.62,Z:2053.61,E1:389.67,E2:863.36},{d:"2014-12",X:63.27,Y:458.98,Z:1909.02,E1:377.41,E2:811.31},{d:"2015-01",X:49.76,Y:434.88,Z:1808.1,E1:358.54,E2:762.01},{d:"2015-02",X:58.8,Y:380.88,Z:1820.42,E1:316.23,E2:753.89},{d:"2015-03",X:56.94,Y:372.73,Z:1772.26,E1:310.35,E2:730.65},{d:"2015-04",X:61.14,Y:367.26,Z:1813.87,E1:307.33,E2:741.57},{d:"2015-05",X:65.61,Y:361.07,Z:1805.33,E1:301.21,E2:746.06},{d:"2015-06",X:63.75,Y:348.64,Z:1683.19,E1:290.6,E2:703.93},{d:"2015-07",X:56.76,Y:319.24,Z:1637.75,E1:266.85,E2:672.8},{d:"2015-08",X:48.21,Y:306.55,Z:1541.25,E1:256.16,E2:631.84},{d:"2015-09",X:48.54,Y:287.16,Z:1588.49,E1:240.74,E2:641.38},{d:"2015-10",X:49.29,Y:270.57,Z:1523.65,E1:225.4,E2:613.82},{d:"2015-11",X:45.93,Y:262.98,Z:1465.38,E1:219.33,E2:592.34},{d:"2015-12",X:38.9,Y:259.32,Z:1496.02,E1:214.93,E2:598.47},{d:"2016-01",X:31.93,Y:271.5,Z:1479.09,E1:224.37,E2:588.03},{d:"2016-02",X:33.53,Y:275.6,Z:1535.23,E1:227.05,E2:615.46},{d:"2016-03",X:39.79,Y:323.64,Z:1527.6,E1:265.66,E2:630.55},{d:"2016-04",X:43.34,Y:412.5,Z:1563.95,E1:339.14,E2:673.26},{d:"2016-05",X:47.65,Y:392.27,Z:1558.89,E1:323.79,E2:666.43},{d:"2016-06",X:49.93,Y:334.43,Z:1591.83,E1:278.79,E2:661.78},{d:"2016-07",X:46.53,Y:357.98,Z:1629.46,E1:295.4,E2:675.36},{d:"2016-08",X:47.16,Y:380.98,Z:1640.52,E1:313.12,E2:692.5},{d:"2016-09",X:47.24,Y:387.39,Z:1589.68,E1:319.15,E2:673.79},{d:"2016-10",X:51.39,Y:387.5,Z:1663.57,E1:318.9,E2:698.51},{d:"2016-11",X:47.08,Y:457.73,Z:1734.86,E1:377.64,E2:748.28},{d:"2016-12",X:54.92,Y:502.98,Z:1730.06,E1:411.12,E2:759.91},{d:"2017-01",X:55.51,Y:492.5,Z:1786.33,E1:404.13,E2:779.89},{d:"2017-02",X:56,Y:502.25,Z:1856.44,E1:414.11,E2:806.54},{d:"2017-03",X:52.54,Y:497.72,Z:1901.11,E1:410.79,E2:818.68},{d:"2017-04",X:53.82,Y:441.97,Z:1929.8,E1:365.16,E2:804.58},{d:"2017-05",X:51.39,Y:430.98,Z:1914.72,E1:354.91,E2:799.14},{d:"2017-06",X:47.55,Y:442.84,Z:1886.25,E1:364.2,E2:789.15},{d:"2017-07",X:49.15,Y:483.93,Z:1903.23,E1:397.1,E2:813.71},{d:"2017-08",X:51.87,Y:538.26,Z:2032.29,E1:440.06,E2:871.04},{d:"2017-09",X:55.51,Y:576.19,Z:2100.14,E1:470.46,E2:911.63},{d:"2017-10",X:57.65,Y:561.69,Z:2130.02,E1:460.26,E2:913.11},{d:"2017-11",X:62.87,Y:549.05,Z:2100.57,E1:451.61,E2:908.25},{d:"2017-12",X:64.09,Y:573.99,Z:2076.82,E1:471.62,E2:906.6},{d:"2018-01",X:69.08,Y:573.19,Z:2214.09,E1:472.05,E2:952.86},{d:"2018-02",X:65.73,Y:590.91,Z:2184.59,E1:489.27,E2:944.31},{d:"2018-03",X:66.72,Y:594.83,Z:2076.17,E1:490.61,E2:910.4},{d:"2018-04",X:71.76,Y:582.28,Z:2234.52,E1:480.83,E2:963.7},{d:"2018-05",X:77.01,Y:588.13,Z:2292.77,E1:484.87,E2:984.81},{d:"2018-06",X:75.94,Y:593.93,Z:2239.95,E1:492.42,E2:967.89},{d:"2018-07",X:74.95,Y:580.35,Z:2098.28,E1:480.47,E2:918.87},{d:"2018-08",X:73.84,Y:573.08,Z:2046.96,E1:472.16,E2:902.23},{d:"2018-09",X:79.11,Y:569.52,Z:2022.5,E1:472.64,E2:891.08},{d:"2018-10",X:80.63,Y:549.89,Z:2033.86,E1:456.87,E2:889.49},{d:"2018-11",X:65.95,Y:507.19,Z:1937.23,E1:414.86,E2:836.62},{d:"2018-12",X:57.67,Y:479.12,Z:1929.33,E1:395.1,E2:822.83},{d:"2019-01",X:60.24,Y:485.07,Z:1845.51,E1:398.61,E2:793.57},{d:"2019-02",X:64.43,Y:511.72,Z:1859.22,E1:420.97,E2:814.32},{d:"2019-03",X:67.03,Y:533.18,Z:1871.88,E1:441.79,E2:824.72},{d:"2019-04",X:71.63,Y:529.87,Z:1848.86,E1:436.08,E2:818},{d:"2019-05",X:70.3,Y:516.67,Z:1774.49,E1:426.32,E2:784.6},{d:"2019-06",X:63.04,Y:492.5,Z:1753.71,E1:405.89,E2:774.59},{d:"2019-07",X:64.21,Y:507.28,Z:1792.51,E1:419.99,E2:786.25},{d:"2019-08",X:59.5,Y:481.56,Z:1740.75,E1:398.13,E2:760.21},{d:"2019-09",X:62.29,Y:459.27,Z:1749.23,E1:382.36,E2:756.19},{d:"2019-10",X:59.63,Y:440.92,Z:1718.48,E1:365.52,E2:741.84},{d:"2019-11",X:62.71,Y:445.07,Z:1771.98,E1:367.92,E2:756.32},{d:"2019-12",X:65.17,Y:471.34,Z:1770.94,E1:389.98,E2:768.65},{d:"2020-01",X:63.67,Y:492.23,Z:1771.43,E1:405.88,E2:775.34},{d:"2020-02",X:55.48,Y:466.5,Z:1685.46,E1:382.74,E2:734.64},{d:"2020-03",X:33.73,Y:445.84,Z:1610.92,E1:363.95,E2:692.37},{d:"2020-04",X:26.63,Y:406.23,Z:1457.1,E1:330.18,E2:628.2},{d:"2020-05",X:32.41,Y:417.64,Z:1460.79,E1:338.38,E2:634.84},{d:"2020-06",X:40.77,Y:441.5,Z:1564.02,E1:360.79,E2:684.17},{d:"2020-07",X:43.22,Y:465.8,Z:1639.35,E1:380.48,E2:714.84},{d:"2020-08",X:45.02,Y:505.49,Z:1736.17,E1:414.45,E2:765.46},{d:"2020-09",X:41.87,Y:514.04,Z:1745.34,E1:418.7,E2:768.84},{d:"2020-10",X:41.52,Y:510.14,Z:1802.82,E1:417.55,E2:784.33},{d:"2020-11",X:43.98,Y:550.91,Z:1932.12,E1:451.23,E2:839.12},{d:"2020-12",X:50.22,Y:643.82,Z:2017.09,E1:524.05,E2:904.03},{d:"2021-01",X:55.32,Y:649.58,Z:2003.8,E1:529.98,E2:904.58},{d:"2021-02",X:62.28,Y:660.56,Z:2079.6,E1:542.37,E2:936.79},{d:"2021-03",X:65.7,Y:724.83,Z:2191.59,E1:591.84,E2:997.45},{d:"2021-04",X:65.33,Y:864.89,Z:2320.1,E1:703.84,E2:1083.27},{d:"2021-05",X:68.31,Y:956.73,Z:2435.19,E1:781.56,E2:1157.14},{d:"2021-06",X:73.41,Y:895.58,Z:2439.09,E1:737.14,E2:1130.36},{d:"2021-07",X:74.29,Y:899.9,Z:2491.95,E1:737.4,E2:1158},{d:"2021-08",X:70.51,Y:917.26,Z:2615.34,E1:747.45,E2:1200.7},{d:"2021-09",X:74.88,Y:922.52,Z:2839.42,E1:751.22,E2:1274.86},{d:"2021-10",X:83.75,Y:907.67,Z:2954.82,E1:739.71,E2:1314.73},{d:"2021-11",X:80.85,Y:791.51,Z:2641.05,E1:650.11,E2:1167.49},{d:"2021-12",X:74.8,Y:772.92,Z:2707.03,E1:632.95,E2:1185.43},{d:"2022-01",X:85.57,Y:761.32,Z:2993.7,E1:623.59,E2:1285.11},{d:"2022-02",X:94.1,Y:804.43,Z:3260.26,E1:664.49,E2:1379.95},{d:"2022-03",X:112.46,Y:859,Z:3537.28,E1:710.52,E2:1499.63},{d:"2022-04",X:105.92,Y:853.22,Z:3258.82,E1:700.12,E2:1412.74},{d:"2022-05",X:111.96,Y:768.99,Z:2829.82,E1:640.48,E2:1233.53},{d:"2022-06",X:117.5,Y:714.92,Z:2578.81,E1:591.91,E2:1135.79},{d:"2022-07",X:105.12,Y:611.17,Z:2401.07,E1:508.26,E2:1040.47},{d:"2022-08",X:97.35,Y:596.38,Z:2429.84,E1:493.74,E2:1040.26},{d:"2022-09",X:90.23,Y:563.75,Z:2229.51,E1:470.91,E2:962.79},{d:"2022-10",X:92.92,Y:551.02,Z:2242.92,E1:458.02,E2:961.8},{d:"2022-11",X:90.85,Y:534.52,Z:2334.89,E1:447.82,E2:985.72},{d:"2022-12",X:81.61,Y:584.59,Z:2392,E1:483.07,E2:1018.44},{d:"2023-01",X:83.91,Y:632.67,Z:2488.6,E1:523.5,E2:1065.26},{d:"2023-02",X:83.5,Y:629.61,Z:2416.79,E1:521.15,E2:1040.91},{d:"2023-03",X:79.13,Y:641.47,Z:2289.68,E1:527.79,E2:1002.43},{d:"2023-04",X:83.37,Y:603.89,Z:2336.76,E1:503.4,E2:1009.56},{d:"2023-05",X:75.69,Y:550.59,Z:2271.59,E1:457.47,E2:964.02},{d:"2023-06",X:74.98,Y:541.78,Z:2180.74,E1:449.98,E2:931.19},{d:"2023-07",X:80.16,Y:554.36,Z:2152.01,E1:460.87,E2:929.81},{d:"2023-08",X:85.1,Y:556.3,Z:2133.02,E1:461.04,E2:927.66}],
+corr:[[1,.4916,.4757,.5234,.5303],[.4916,1,.8442,.9966,.9127],[.4757,.8442,1,.844,.9827],[.5234,.9966,.844,1,.9133],[.5303,.9127,.9827,.9133,1]],
+corrS:[[1,.5959,.5394,.6241,.6037],[.5959,1,.8701,.9942,.9271],[.5394,.8701,1,.8663,.9797],[.6241,.9942,.8663,1,.9254],[.6037,.9271,.9797,.9254,1]],
+labels:['X','Y','Z','Equipo1','Equipo2'],
+stats:[{v:'X',mean:78.09,std:25.19,min:19.33,max:127.98,cv:32.25,med:75.4},{v:'Y',mean:555.53,std:138.49,min:257.5,max:1062.37,cv:24.93,med:541.62},{v:'Z',mean:2037.43,std:373.14,min:1421.5,max:3984,cv:18.31,med:1974.75},{v:'Equipo1',mean:460.04,std:113.68,min:208.34,max:855.32,cv:24.71,med:451.25},{v:'Equipo2',mean:889.98,std:170.04,min:566,max:1703.96,cv:19.11,med:869.78}],
+r2:[{mp:'X',eq:'Equipo1',r:.5234,r2:.2739},{mp:'X',eq:'Equipo2',r:.5303,r2:.2813},{mp:'Y',eq:'Equipo1',r:.9966,r2:.9932},{mp:'Y',eq:'Equipo2',r:.9127,r2:.833},{mp:'Z',eq:'Equipo1',r:.844,r2:.7124},{mp:'Z',eq:'Equipo2',r:.9827,r2:.9656}],
+adf:[{v:'X',p:.428,pd:0,s:false},{v:'Y',p:.108,pd:0,s:false},{v:'Z',p:.205,pd:0,s:false},{v:'Equipo1',p:.144,pd:0,s:false},{v:'Equipo2',p:.329,pd:0,s:false}],
+granger:[{mp:'X',eq:'Equipo1',p:4.86e-5,lag:5},{mp:'X',eq:'Equipo2',p:0,lag:5},{mp:'Y',eq:'Equipo1',p:0,lag:1},{mp:'Y',eq:'Equipo2',p:0,lag:1},{mp:'Z',eq:'Equipo1',p:0,lag:5},{mp:'Z',eq:'Equipo2',p:0,lag:10}]};
+
+const tabs=['Resumen','Series temporales','Correlaciones','R² y scatter','Tests estadísticos','Conclusiones'];
+let activeTab=0;
+const charts={};
+
+function corrColor(v){
+  const abs=Math.abs(v);
+  if(v>0)return `rgba(37,99,235,${abs*.8+.1})`;
+  return `rgba(220,38,38,${abs*.8+.1})`;
+}
+function corrText(v){return Math.abs(v)>.6?'#fff':'var(--text)'}
+
+function renderTabs(){
+  const el=document.getElementById('tabs');
+  el.innerHTML=tabs.map((t,i)=>`<button class="tab${i===activeTab?' active':''}" onclick="switchTab(${i})">${t}</button>`).join('');
+}
+
+function switchTab(i){
+  activeTab=i;renderTabs();render();
+}
+
+function destroyCharts(){Object.values(charts).forEach(c=>c.destroy());for(let k in charts)delete charts[k];}
+
+function render(){
+  destroyCharts();
+  const el=document.getElementById('content');
+  const fns=[renderSummary,renderTimeSeries,renderCorrelations,renderR2,renderTests,renderConclusions];
+  fns[activeTab](el);
+}
+
+function renderSummary(el){
+  el.innerHTML=`
+  <div class="grid grid-4">
+    <div class="metric"><div class="label">Observaciones</div><div class="value">3,530</div><div class="sub">Datos diarios</div></div>
+    <div class="metric"><div class="label">Período</div><div class="value">164</div><div class="sub">Meses (Ene 2010 – Ago 2023)</div></div>
+    <div class="metric"><div class="label">Variables MP</div><div class="value">3</div><div class="sub">X, Y, Z</div></div>
+    <div class="metric"><div class="label">Equipos</div><div class="value">2</div><div class="sub">Equipo 1 y 2</div></div>
+  </div>
+  <div class="card">
+    <h2>Estadísticas descriptivas</h2>
+    <div style="overflow-x:auto">
+    <table>
+      <tr><th>Variable</th><th>Media</th><th>Mediana</th><th>Desv. Est.</th><th>Mín</th><th>Máx</th><th>CV%</th><th>Volatilidad</th></tr>
+      ${D.stats.map(s=>`<tr><td><strong>${s.v}</strong></td><td>${s.mean.toLocaleString()}</td><td>${s.med.toLocaleString()}</td><td>${s.std.toFixed(1)}</td><td>${s.min.toLocaleString()}</td><td>${s.max.toLocaleString()}</td><td>${s.cv}%</td><td><span class="tag ${s.cv>20?'tag-red':s.cv>10?'tag-amber':'tag-green'}">${s.cv>20?'Alta':s.cv>10?'Media':'Baja'}</span></td></tr>`).join('')}
+    </table>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Clasificación de variables</h2>
+    <table>
+      <tr><th>Materia prima</th><th>|r| máx. vs Equipos</th><th>Clasificación</th><th>Relación dominante</th></tr>
+      <tr><td><strong>Y</strong></td><td>0.9966</td><td><span class="tag tag-green">RELEVANTE</span></td><td>Y → Equipo 1 (R²=0.993)</td></tr>
+      <tr><td><strong>Z</strong></td><td>0.9827</td><td><span class="tag tag-green">RELEVANTE</span></td><td>Z → Equipo 2 (R²=0.966)</td></tr>
+      <tr><td><strong>X</strong></td><td>0.6241</td><td><span class="tag tag-green">RELEVANTE</span></td><td>Moderada, ambos equipos (~0.53)</td></tr>
+    </table>
+  </div>
+  <div class="insight"><strong>Hallazgo clave:</strong> Y es el principal predictor de Equipo 1 (r=0.997), mientras que Z domina la predicción de Equipo 2 (r=0.983). X tiene correlación moderada con ambos (~0.53). Las tres materias primas son estadísticamente relevantes.</div>`;
+}
+
+function renderTimeSeries(el){
+  el.innerHTML=`
+  <div class="card"><h2>Materias primas — series mensuales</h2><div class="chart-container"><canvas id="ch1"></canvas></div></div>
+  <div class="card"><h2>Precios de equipos — series mensuales</h2><div class="chart-container"><canvas id="ch2"></canvas></div></div>`;
+  const labels=D.ts.map(t=>t.d);
+  const isDark=matchMedia('(prefers-color-scheme:dark)').matches;
+  const gridC=isDark?'rgba(255,255,255,.08)':'rgba(0,0,0,.08)';
+  const tickC=isDark?'#999':'#666';
+  charts.ch1=new Chart(document.getElementById('ch1'),{type:'line',data:{labels,datasets:[
+    {label:'X',data:D.ts.map(t=>t.X),borderColor:'#2563eb',borderWidth:1.5,pointRadius:0,yAxisID:'y1'},
+    {label:'Y',data:D.ts.map(t=>t.Y),borderColor:'#d97706',borderWidth:1.5,pointRadius:0,yAxisID:'y2'},
+    {label:'Z',data:D.ts.map(t=>t.Z),borderColor:'#059669',borderWidth:1.5,pointRadius:0,yAxisID:'y3'}
+  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:tickC,font:{size:11}}}},scales:{x:{ticks:{color:tickC,maxTicksLimit:12},grid:{color:gridC}},y1:{position:'left',ticks:{color:'#2563eb'},grid:{color:gridC},title:{display:true,text:'X',color:'#2563eb'}},y2:{position:'right',ticks:{color:'#d97706'},grid:{drawOnChartArea:false},title:{display:true,text:'Y',color:'#d97706'}},y3:{display:false}}}});
+  charts.ch2=new Chart(document.getElementById('ch2'),{type:'line',data:{labels,datasets:[
+    {label:'Equipo 1',data:D.ts.map(t=>t.E1),borderColor:'#dc2626',borderWidth:1.5,pointRadius:0},
+    {label:'Equipo 2',data:D.ts.map(t=>t.E2),borderColor:'#7c3aed',borderWidth:1.5,pointRadius:0}
+  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:tickC,font:{size:11}}}},scales:{x:{ticks:{color:tickC,maxTicksLimit:12},grid:{color:gridC}},y:{ticks:{color:tickC},grid:{color:gridC}}}}});
+}
+
+function renderCorrelations(el){
+  const L=D.labels;const n=L.length;
+  el.innerHTML=`
+  <div class="grid grid-2">
+    <div class="card"><h2>Pearson</h2><div class="heatmap" style="grid-template-columns:repeat(${n+1},1fr)">
+      <div></div>${L.map(l=>`<div style="font-size:11px;font-weight:600;text-align:center">${l}</div>`).join('')}
+      ${D.corr.map((row,i)=>`<div style="font-size:11px;font-weight:600;text-align:right;padding-right:4px">${L[i]}</div>${row.map(v=>`<div class="heatmap-cell" style="background:${corrColor(v)};color:${corrText(v)}">${v.toFixed(2)}</div>`).join('')}`).join('')}
+    </div></div>
+    <div class="card"><h2>Spearman</h2><div class="heatmap" style="grid-template-columns:repeat(${n+1},1fr)">
+      <div></div>${L.map(l=>`<div style="font-size:11px;font-weight:600;text-align:center">${l}</div>`).join('')}
+      ${D.corrS.map((row,i)=>`<div style="font-size:11px;font-weight:600;text-align:right;padding-right:4px">${L[i]}</div>${row.map(v=>`<div class="heatmap-cell" style="background:${corrColor(v)};color:${corrText(v)}">${v.toFixed(2)}</div>`).join('')}`).join('')}
+    </div></div>
+  </div>
+  <div class="insight"><strong>Spearman vs Pearson:</strong> La mayor diferencia se observa en X (Δ~0.10), sugiriendo componentes no lineales moderados en su relación con los equipos. Para Y y Z las diferencias son mínimas (Δ<0.03), indicando relaciones esencialmente lineales.</div>
+  <div class="card"><h2>Correlaciones clave con equipos</h2>
+    <table><tr><th>MP</th><th>vs Equipo 1 (Pearson)</th><th>vs Equipo 2 (Pearson)</th><th>Interpretación</th></tr>
+    <tr><td><strong>Y</strong></td><td style="color:var(--green);font-weight:600">0.997</td><td>0.913</td><td>Driver principal de Equipo 1</td></tr>
+    <tr><td><strong>Z</strong></td><td>0.844</td><td style="color:var(--green);font-weight:600">0.983</td><td>Driver principal de Equipo 2</td></tr>
+    <tr><td><strong>X</strong></td><td>0.523</td><td>0.530</td><td>Correlación moderada, posible variable auxiliar</td></tr>
+    </table>
+  </div>`;
+}
+
+function renderR2(el){
+  el.innerHTML=`
+  <div class="card"><h2>R² — Poder explicativo bivariado</h2>
+  <div class="chart-container" style="height:280px"><canvas id="ch3"></canvas></div></div>
+  <div class="card"><h2>Detalle de regresiones lineales simples</h2>
+  <table><tr><th>MP → Equipo</th><th>r</th><th>R²</th><th>Calidad</th></tr>
+  ${D.r2.map(d=>{const q=d.r2>.9?['Excelente','tag-green']:d.r2>.5?['Bueno','tag-amber']:['Débil','tag-red'];return `<tr><td><strong>${d.mp}</strong> → ${d.eq}</td><td>${d.r.toFixed(4)}</td><td>${d.r2.toFixed(4)}</td><td><span class="tag ${q[1]}">${q[0]}</span></td></tr>`}).join('')}
+  </table></div>
+  <div class="insight"><strong>Resultado:</strong> Y explica el 99.3% de la varianza de Equipo 1 en regresión simple. Z explica el 96.6% de Equipo 2. X solo explica ~27-28% por sí sola, pero contribuye en modelos multivariados.</div>`;
+  const isDark=matchMedia('(prefers-color-scheme:dark)').matches;
+  charts.ch3=new Chart(document.getElementById('ch3'),{type:'bar',data:{labels:D.r2.map(d=>`${d.mp}→${d.eq}`),datasets:[{label:'R²',data:D.r2.map(d=>d.r2),backgroundColor:D.r2.map(d=>d.r2>.9?'#059669':d.r2>.5?'#d97706':'#dc2626'),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{max:1,grid:{color:isDark?'rgba(255,255,255,.08)':'rgba(0,0,0,.08)'},ticks:{color:isDark?'#999':'#666'}},y:{ticks:{color:isDark?'#999':'#666'},grid:{display:false}}}}});
+}
+
+function renderTests(el){
+  el.innerHTML=`
+  <div class="card"><h2>Test ADF — estacionariedad</h2>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:12px">H₀: la serie tiene raíz unitaria (no estacionaria). Si p < 0.05 → estacionaria.</p>
+  <table><tr><th>Variable</th><th>p-value (niveles)</th><th>Estacionaria</th><th>p-value (Δ1ras dif.)</th><th>Δ Estacionaria</th></tr>
+  ${D.adf.map(d=>`<tr><td><strong>${d.v}</strong></td><td>${d.p.toFixed(4)}</td><td><span class="tag ${d.s?'tag-green':'tag-red'}">${d.s?'Sí':'No'}</span></td><td>${d.pd.toFixed(4)}</td><td><span class="tag tag-green">Sí</span></td></tr>`).join('')}
+  </table></div>
+  <div class="insight"><strong>Implicación:</strong> Todas las series son I(1) — integradas de orden 1. Esto sugiere usar modelos en diferencias (ARIMA) o explorar cointegración (VECM, Engle-Granger) para la fase de modelamiento.</div>
+  <div class="card"><h2>Test de causalidad de Granger</h2>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:12px">¿Los rezagos de la MP ayudan a predecir el precio del equipo?</p>
+  <table><tr><th>MP → Equipo</th><th>Min p-value</th><th>Mejor lag</th><th>¿Causalidad Granger?</th></tr>
+  ${D.granger.map(d=>`<tr><td><strong>${d.mp}</strong> → ${d.eq}</td><td>${d.p<.0001?'< 0.0001':d.p.toFixed(6)}</td><td>${d.lag} días</td><td><span class="tag tag-green">Sí</span></td></tr>`).join('')}
+  </table></div>
+  <div class="insight"><strong>Resultado:</strong> Las tres materias primas tienen causalidad de Granger significativa sobre ambos equipos. Y tiene efecto inmediato (lag=1), mientras X y Z operan con rezagos de 5-10 días. Esto es útil para modelos predictivos con variables rezagadas.</div>`;
+}
+
+function renderConclusions(el){
+  el.innerHTML=`
+  <div class="card">
+    <h2>Resumen ejecutivo del EDA</h2>
+    <div style="display:grid;gap:16px;margin-top:12px">
+      <div class="insight"><strong>1. Calidad de datos:</strong> Dataset completo (0 nulos, 0 duplicados), con continuidad temporal verificada. 3,530 observaciones diarias durante 13+ años. Los archivos auxiliares X.csv, Y.csv, Z.csv extienden el histórico de las materias primas.</div>
+      <div class="insight"><strong>2. Drivers identificados:</strong> Y es el predictor dominante de Equipo 1 (R²=99.3%). Z es el predictor dominante de Equipo 2 (R²=96.6%). X aporta información complementaria con correlación moderada (~0.53).</div>
+      <div class="insight"><strong>3. No estacionariedad:</strong> Todas las series son I(1) — estacionarias en primeras diferencias. Esto condiciona la elección de modelos: se requieren técnicas para series no estacionarias (cointegración, ARIMA, ECM).</div>
+      <div class="insight"><strong>4. Causalidad temporal:</strong> Las tres MP tienen causalidad de Granger significativa. Y opera con lag=1 día (respuesta inmediata), mientras X y Z tienen efectos rezagados (5-10 días), lo cual es valioso para pronósticos.</div>
+      <div class="insight"><strong>5. Volatilidad:</strong> X es la variable más volátil (CV=32.25%), seguida de Y (24.93%) y Z (18.31%). Los equipos reflejan volatilidad similar a sus drivers principales.</div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Recomendaciones para fase 2 (modelamiento)</h2>
+    <table>
+      <tr><th>Enfoque</th><th>Modelo sugerido</th><th>Justificación</th></tr>
+      <tr><td>Regresión</td><td>OLS multivariado en niveles o diferencias</td><td>Relaciones lineales fuertes (R² > 0.99 para Y→E1)</td></tr>
+      <tr><td>Cointegración</td><td>Engle-Granger / Johansen + VECM</td><td>Series I(1) con posible relación de largo plazo</td></tr>
+      <tr><td>Series de tiempo</td><td>ARIMAX / SARIMAX</td><td>Permite proyección con variables exógenas</td></tr>
+      <tr><td>ML complementario</td><td>Random Forest, XGBoost</td><td>Capturar no linealidades residuales de X</td></tr>
+      <tr><td>Proyección MP</td><td>ARIMA individual por MP</td><td>Necesario para generar insumos del modelo principal</td></tr>
+    </table>
+  </div>`;
+}
+
+renderTabs();render();
+</script>

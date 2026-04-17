@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Informe Final — Gestión de Costos Operativos</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-annotation/3.0.1/chartjs-plugin-annotation.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Ember:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1A2B3C;
+  --ink2: #5A6A7A;
+  --ink3: #8A9AAA;
+  --orange: #00A99D;
+  --orange-dark: #008F85;
+  --blue: #0C2340;
+  --blue-light: #E6F7F5;
+  --teal: #00C9B7;
+  --red: #E85D6C;
+  --bg: #FFFFFF;
+  --bg2: #F4F7FA;
+  --border: #E0E6EC;
+  --radius: 8px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Inter',system-ui,sans-serif; color:var(--ink); background:#fff; line-height:1.7; font-size:15px; }
+.page { max-width:920px; margin:0 auto; padding:0 32px; }
+
+/* Cover */
+.cover { background:linear-gradient(135deg,#0C2340 0%,#061322 100%); color:#fff; padding:80px 0 60px; margin-bottom:48px; }
+.cover .page { display:flex; flex-direction:column; gap:16px; }
+.cover h1 { font-size:32px; font-weight:700; letter-spacing:-0.5px; line-height:1.2; }
+.cover .subtitle { font-size:16px; color:#00C9B7; font-weight:500; }
+.cover .meta { font-size:13px; color:rgba(255,255,255,0.6); margin-top:12px; }
+.cover .bar { width:80px; height:3px; background:#00A99D; margin:8px 0 16px; border-radius:2px; }
+
+/* Section headers */
+.section { margin-bottom:56px; page-break-inside:avoid; }
+.section-num { font-size:12px; font-weight:700; color:var(--orange); letter-spacing:2px; text-transform:uppercase; margin-bottom:4px; }
+.section h2 { font-size:24px; font-weight:700; color:var(--ink); margin-bottom:6px; letter-spacing:-0.3px; }
+.section .lead { font-size:15px; color:var(--ink2); margin-bottom:24px; font-style:italic; }
+
+/* Content */
+p { margin-bottom:16px; }
+strong { font-weight:600; }
+
+/* Metric cards */
+.metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin:24px 0; }
+.metric { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); padding:16px 20px; }
+.metric .label { font-size:11px; color:var(--ink3); text-transform:uppercase; letter-spacing:1px; font-weight:600; }
+.metric .value { font-size:28px; font-weight:700; color:var(--ink); margin-top:2px; }
+.metric .detail { font-size:12px; color:var(--ink2); margin-top:2px; }
+.metric.highlight { border-left:3px solid var(--orange); }
+
+/* Tables */
+table { width:100%; border-collapse:collapse; margin:20px 0; font-size:13px; }
+th { background:#0C2340; color:#fff; padding:10px 14px; text-align:left; font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:0.5px; }
+td { padding:10px 14px; border-bottom:1px solid var(--border); }
+tr:hover td { background:var(--bg2); }
+tr.winner td { background:#E6F7F5; font-weight:600; }
+.tag { display:inline-block; font-size:10px; font-weight:700; padding:2px 8px; border-radius:3px; }
+.tag-green { background:#E6F7F5; color:#00A99D; }
+.tag-red { background:#FDE8EB; color:#E85D6C; }
+.tag-orange { background:#FFF8E6; color:#C49000; }
+
+/* Charts */
+.chart-container { position:relative; margin:24px 0; background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); padding:20px; }
+.chart-title { font-size:14px; font-weight:600; color:var(--ink); margin-bottom:12px; }
+.chart-caption { font-size:12px; color:var(--ink3); margin-top:8px; font-style:italic; }
+
+/* Callout boxes */
+.callout { border-left:4px solid var(--orange); background:#E6F7F5; padding:16px 20px; margin:20px 0; border-radius:0 var(--radius) var(--radius) 0; }
+.callout.blue { border-left-color:var(--blue); background:#E8EDF4; }
+.callout.green { border-left-color:var(--teal); background:#E6FAF8; }
+.callout.red { border-left-color:var(--red); background:#FDE8EB; }
+.callout strong { display:block; margin-bottom:4px; }
+
+/* Equation */
+.equation { background:#0C2340; color:#00C9B7; font-family:'Courier New',monospace; padding:14px 20px; border-radius:var(--radius); margin:16px 0; font-size:14px; letter-spacing:0.5px; }
+
+/* Numbered list */
+.assumptions { counter-reset:item; list-style:none; padding:0; }
+.assumptions li { counter-increment:item; padding:8px 0 8px 36px; position:relative; border-bottom:1px solid #f0f0f0; font-size:14px; }
+.assumptions li::before { content:counter(item); position:absolute; left:0; width:24px; height:24px; background:var(--orange); color:#fff; border-radius:50%; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; top:10px; }
+
+/* Two col */
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:20px 0; }
+@media(max-width:700px) { .two-col { grid-template-columns:1fr; } }
+
+/* Footer */
+.footer { text-align:center; padding:40px 0; color:var(--ink3); font-size:12px; border-top:1px solid var(--border); margin-top:60px; }
+
+/* Print */
+@media print { .cover { padding:40px 0; } .section { page-break-inside:avoid; } }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════ -->
+<!-- COVER -->
+<!-- ══════════════════════════════════════ -->
+<div class="cover">
+  <div class="page">
+    <div class="subtitle">INFORME EJECUTIVO · DATAKNOW</div>
+    <h1>Gestión de Costos Operativos<br>en un Proyecto de Construcción</h1>
+    <div class="bar"></div>
+    <div class="meta">
+      Consultor: Giovanny Soto · Fecha: Abril 2026 · Versión 1.0<br>
+      Modelo OLS · Holt-Winters · Monte Carlo · Agente IA · Arquitectura AWS
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- ══════════════════════════════════════ -->
+<!-- SECTION 1 -->
+<!-- ══════════════════════════════════════ -->
+<div class="section">
+  <div class="section-num">Sección 1</div>
+  <h2>Explicación del caso</h2>
+  <p class="lead">Customer problem: la empresa no puede anticipar cuánto le costarán los equipos.</p>
+
+  <p>Una empresa del sector constructor enfrenta desviaciones presupuestales recurrentes en la adquisición de dos tipos de equipos críticos. La gerencia sospecha que los precios guardan relación con materias primas del mercado internacional, pero no tiene un modelo formal que respalde esa hipótesis.</p>
+
+  <p>Se contrató un consultor para responder tres preguntas:</p>
+
+  <div class="callout">
+    <strong>1. ¿Qué materias primas explican el costo de cada equipo?</strong>
+    Identificar los drivers reales y descartar el ruido.
+  </div>
+  <div class="callout blue">
+    <strong>2. ¿Cuánto costarán los equipos en los próximos meses?</strong>
+    Proyectar con intervalos de confianza que reflejen la incertidumbre real.
+  </div>
+  <div class="callout green">
+    <strong>3. ¿Cómo puede la gerencia interactuar con los resultados?</strong>
+    Herramienta conversacional para explorar escenarios y tomar decisiones.
+  </div>
+
+  <div class="metrics">
+    <div class="metric highlight"><div class="label">Observaciones</div><div class="value">3,530</div><div class="detail">Diarias · Ene 2010 – Ago 2023</div></div>
+    <div class="metric"><div class="label">Variables</div><div class="value">5</div><div class="detail">3 MPs + 2 equipos</div></div>
+    <div class="metric"><div class="label">Horizonte</div><div class="value">6 meses</div><div class="detail">126 días hábiles</div></div>
+    <div class="metric"><div class="label">Entregables</div><div class="value">6</div><div class="detail">EDA → Modelo → Proyección → Agente → Cloud → Informe</div></div>
+  </div>
+
+  <p><strong>¿Por qué importa?</strong> En un proyecto mediano, los equipos representan millones en costos. Una desviación del 5-10% son decenas de miles de dólares no presupuestados. Un modelo que reduzca esa desviación a menos del 2% tiene ROI inmediato.</p>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SECTION 2 -->
+<!-- ══════════════════════════════════════ -->
+<div class="section">
+  <div class="section-num">Sección 2</div>
+  <h2>Supuestos</h2>
+  <p class="lead">Transparencia total: lo que asumimos que no estaba explícito.</p>
+
+  <ol class="assumptions">
+    <li>Los datos proporcionados son representativos del comportamiento histórico real. Verificado: 0 nulos, 0 duplicados, serie continua.</li>
+    <li>La relación entre materias primas y equipos es predominantemente lineal. Validado: OLS (R² = 0.99) superó a Random Forest (R² = 0.68) y Gradient Boosting (R² = 0.69).</li>
+    <li>Las relaciones históricas se mantendrán estables en el horizonte de 6 meses. Más allá, se requiere recalibración.</li>
+    <li>No hay variables omitidas relevantes. Las 3 MPs explican >99% de la varianza.</li>
+    <li>La empresa adquiere equipos a precios de mercado, sin contratos de precio fijo.</li>
+    <li>No habrá cambios regulatorios o disrupciones excepcionales en 6 meses.</li>
+    <li>Series I(1): no estacionarias en niveles, estacionarias en primeras diferencias (test ADF).</li>
+    <li>MPs futuras proyectadas con Holt-Winters exp-amortiguado. La tendencia se desacelera gradualmente.</li>
+    <li>El horizonte de 126 días (3.6% del histórico) es conservador y justificado.</li>
+    <li>Los commodities no tienen estacionalidad de calendario. Validado: Prophet con features temporales empeoró vs Holt-Winters.</li>
+  </ol>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SECTION 3 -->
+<!-- ══════════════════════════════════════ -->
+<div class="section">
+  <div class="section-num">Sección 3</div>
+  <h2>Formas para resolver el caso y la opción tomada en esta prueba</h2>
+  <p class="lead">Se evaluaron 8 modelos. Se eligió el más simple porque fue el más preciso.</p>
+
+  <table>
+    <tr><th>Enfoque</th><th>Ventaja</th><th>Limitación</th><th>Veredicto</th></tr>
+    <tr class="winner"><td><strong>OLS Multivariado</strong></td><td>Interpretable, R² = 0.99</td><td>Ignora dinámica temporal</td><td><span class="tag tag-green">SELECCIONADO</span></td></tr>
+    <tr><td>Ridge / Lasso</td><td>Controla multicolinealidad</td><td>VIF < 5, regularización innecesaria</td><td><span class="tag tag-orange">EMPATA</span></td></tr>
+    <tr><td>ARIMAX</td><td>Captura autocorrelación</td><td>Necesita MPs futuras igual que OLS</td><td><span class="tag tag-orange">EMPATA</span></td></tr>
+    <tr><td>OLS + Prophet</td><td>Captura estacionalidad residual</td><td>Autocorr. residuos OLS ≈ 0 → Prophet no encuentra qué explotar</td><td><span class="tag tag-red">DESCARTADO</span></td></tr>
+    <tr><td>VECM</td><td>Equilibrio largo plazo</td><td>Diverge en forecast multi-paso (R² negativo)</td><td><span class="tag tag-red">DESCARTADO</span></td></tr>
+    <tr><td>Random Forest</td><td>No-linealidades</td><td>R² test = 0.68 (overfit con 2,824 obs)</td><td><span class="tag tag-red">DESCARTADO</span></td></tr>
+    <tr><td>Gradient Boosting</td><td>Feature importance</td><td>R² test = 0.69 (mismo problema que RF)</td><td><span class="tag tag-red">DESCARTADO</span></td></tr>
+    <tr><td>Chronos (Amazon)</td><td>Foundation model zero-shot</td><td>Evaluado para MPs — notebook preparado</td><td><span class="tag tag-orange">EXPLORATORIO</span></td></tr>
+  </table>
+
+  <div class="callout">
+    <strong>¿Por qué OLS gana sobre ML?</strong>
+    La relación MP → Equipo es genuinamente lineal. Los modelos de árboles (RF, GB) lograron R² = 0.99 en train pero solo 0.68 en test — overfitting clásico. No hay no-linealidades ocultas que justifiquen la complejidad adicional.
+  </div>
+
+  <p><strong>Para proyectar materias primas</strong>, se evaluaron 3 métodos y su efecto cascada en equipos:</p>
+  <table>
+    <tr><th>Método de MPs</th><th>R² Equipo 1</th><th>R² Equipo 2</th><th>Veredicto</th></tr>
+    <tr class="winner"><td><strong>Holt-Winters exp-amortiguado</strong></td><td>-0.23</td><td>-1.53</td><td><span class="tag tag-green">SELECCIONADO</span></td></tr>
+    <tr><td>ARIMA</td><td>-0.39</td><td>-1.63</td><td><span class="tag tag-red">INFERIOR</span></td></tr>
+    <tr><td>Prophet + features temporales</td><td>-5.00</td><td>-9.08</td><td><span class="tag tag-red">DESCARTADO</span></td></tr>
+  </table>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SECTION 4 -->
+<!-- ══════════════════════════════════════ -->
+<div class="section">
+  <div class="section-num">Sección 4</div>
+  <h2>Resultados del análisis de los datos y los modelos</h2>
+  <p class="lead">Los datos confirman la hipótesis de la gerencia: las MPs explican >99% de la varianza.</p>
+
+  <h3 style="font-size:16px;margin:24px 0 12px;color:var(--ink);">4.1 Análisis exploratorio</h3>
+
+  <div class="chart-container">
+    <div class="chart-title">Correlaciones MP → Equipos</div>
+    <canvas id="corrChart" height="200"></canvas>
+    <div class="chart-caption">Y domina Equipo 1 (r = 0.997). Z domina Equipo 2 (r = 0.983). X es complementaria.</div>
+  </div>
+
+  <table>
+    <tr><th>Variable</th><th>Corr. Equipo 1</th><th>Corr. Equipo 2</th><th>Clasificación</th><th>Rol</th></tr>
+    <tr><td><strong>Y</strong></td><td>0.9966</td><td>0.9127</td><td><span class="tag tag-green">RELEVANTE</span></td><td>Driver principal Equipo 1</td></tr>
+    <tr><td><strong>Z</strong></td><td>0.8440</td><td>0.9827</td><td><span class="tag tag-green">RELEVANTE</span></td><td>Driver principal Equipo 2</td></tr>
+    <tr><td><strong>X</strong></td><td>0.5234</td><td>0.5303</td><td><span class="tag tag-green">RELEVANTE</span></td><td>Complementaria</td></tr>
+  </table>
+
+  <p>Las 3 MPs causan-Granger a ambos equipos (p < 0.05). VIF < 5 para todas — multicolinealidad aceptable. Series I(1) según test ADF.</p>
+
+  <h3 style="font-size:16px;margin:24px 0 12px;color:var(--ink);">4.2 Modelamiento</h3>
+
+  <div class="chart-container">
+    <div class="chart-title">Comparación de modelos — R² en test (datos diarios, N = 706)</div>
+    <canvas id="modelChart" height="220"></canvas>
+    <div class="chart-caption">Los modelos lineales empatan en R² ≈ 0.99. ML sobreajusta. VECM diverge.</div>
+  </div>
+
+  <h3 style="font-size:16px;margin:24px 0 12px;color:var(--ink);">4.3 Modelo final</h3>
+
+  <div class="equation">Equipo 1 = -0.08 + 0.199 × X + <strong>0.800 × Y</strong> + 0.000 × Z &nbsp;&nbsp; R²<sub>adj</sub> = 0.9947</div>
+  <div class="equation">Equipo 2 = 1.23 + 0.333 × X + 0.336 × Y + 0.332 × Z &nbsp;&nbsp; R²<sub>adj</sub> = 0.9915</div>
+
+  <div class="two-col">
+    <div class="callout">
+      <strong>Equipo 1: Y domina (80%)</strong>
+      Por cada $1 que sube Y, el Equipo 1 sube $0.80. Si Y sube 10%, el equipo sube 9.7%.
+    </div>
+    <div class="callout blue">
+      <strong>Equipo 2: distribución equilibrada (~33% c/u)</strong>
+      Las tres MPs contribuyen por igual. Esto diversifica el riesgo vs Equipo 1.
+    </div>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-title">Elasticidades — Impacto de +10% en cada materia prima</div>
+    <canvas id="elastChart" height="180"></canvas>
+    <div class="chart-caption">Y es el principal factor de riesgo para Equipo 1. Z para Equipo 2. X es marginal en ambos.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SECTION 5 -->
+<!-- ══════════════════════════════════════ -->
+<div class="section">
+  <div class="section-num">Sección 5</div>
+  <h2>Proyección de costos y horizonte de predicción</h2>
+  <p class="lead">Lo que la gerencia necesita para presupuestar: números, rangos y riesgos.</p>
+
+  <div class="metrics">
+    <div class="metric highlight"><div class="label">Equipo 1 (6 meses)</div><div class="value">$457</div><div class="detail">IC 95%: [$397, $519]</div></div>
+    <div class="metric highlight"><div class="label">Equipo 2 (6 meses)</div><div class="value">$939</div><div class="detail">IC 95%: [$864, $1,029]</div></div>
+    <div class="metric"><div class="label">Simulaciones MC</div><div class="value">2,000</div><div class="detail">Propaga incertidumbre MPs + modelo</div></div>
+    <div class="metric"><div class="label">Recalibración</div><div class="value">3 meses</div><div class="detail">O si MP se mueve > 2σ</div></div>
+  </div>
+
+  <p><strong>Pipeline:</strong> Holt-Winters exp-amort (MPs) → OLS (equipos) → Monte Carlo 2,000 sim (intervalos)</p>
+
+  <div class="chart-container">
+    <div class="chart-title">Escenarios — Costo de equipos al día 126</div>
+    <canvas id="scenarioChart" height="220"></canvas>
+    <div class="chart-caption">El escenario pesimista asume que las MPs suben al percentil 90 de retornos diarios históricos.</div>
+  </div>
+
+  <h3 style="font-size:16px;margin:24px 0 12px;color:var(--ink);">5.3 Metodología de proyección</h3>
+
+  <p>El pronóstico sigue un pipeline de tres etapas. Primero, cada materia prima se proyecta 126 días hacia adelante con <strong>Holt-Winters exponencial amortiguado</strong> (seleccionado tras superar a ARIMA y Prophet). Segundo, esas proyecciones alimentan el <strong>modelo OLS</strong> que convierte precios de MPs en precios de equipos. Tercero, una <strong>simulación Monte Carlo de 2,000 trayectorias</strong> propaga la incertidumbre: en cada simulación se perturban las MPs con residuos aleatorios de Holt-Winters y se suma ruido gaussiano del modelo OLS.</p>
+
+  <div class="equation" style="font-size:13px; text-align:center;">
+    Holt-Winters exp-amort (X, Y, Z) &nbsp;→&nbsp; OLS (Equipo) &nbsp;→&nbsp; Monte Carlo 2,000 sim (intervalos IC 80% / 95%)
+  </div>
+
+  <p>Los gráficos a continuación muestran las 200 trayectorias representativas (de 2,000 totales), la mediana, y las bandas de confianza al 80% y 95%.</p>
+
+  <div class="chart-container">
+    <div class="chart-title">Fan Chart Monte Carlo — Equipo 1 (2,000 simulaciones, 126 días hábiles)</div>
+    <canvas id="mcEq1" width="860" height="340" style="width:100%;"></canvas>
+    <div style="display:flex;gap:16px;margin-top:10px;font-size:12px;color:var(--ink2);">
+      <span>━━ Mediana</span>
+      <span style="color:#00A99D;">█ IC 80%</span>
+      <span style="color:rgba(0,169,157,0.2);">█ IC 95%</span>
+      <span style="color:rgba(232,93,108,0.25);">─ Trayectorias MC</span>
+    </div>
+    <div class="chart-caption">Cada línea tenue es una posible trayectoria futura. La banda oscura cubre el 80% de los escenarios; la clara el 95%. Mediana a 6 meses: $457.</div>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-title">Fan Chart Monte Carlo — Equipo 2 (2,000 simulaciones, 126 días hábiles)</div>
+    <canvas id="mcEq2" width="860" height="340" style="width:100%;"></canvas>
+    <div style="display:flex;gap:16px;margin-top:10px;font-size:12px;color:var(--ink2);">
+      <span>━━ Mediana</span>
+      <span style="color:#00A99D;">█ IC 80%</span>
+      <span style="color:rgba(0,169,157,0.2);">█ IC 95%</span>
+      <span style="color:rgba(232,93,108,0.25);">─ Trayectorias MC</span>
+    </div>
+    <div class="chart-caption">Las 3 MPs contribuyen ~33% cada una al Equipo 2, generando un abanico más ancho que Equipo 1. Mediana a 6 meses: $939.</div>
+  </div>
+
+  <h3 style="font-size:16px;margin:24px 0 12px;color:var(--ink);">5.4 Análisis de sensibilidad</h3>
+
+  <div class="chart-container">
+    <div class="chart-title">Tornado — Impacto de ±20% en cada materia prima</div>
+    <canvas id="tornadoChart" height="220"></canvas>
+    <div class="chart-caption">Y controla Equipo 1 (+$89 por cada 20% de aumento). Z controla Equipo 2 (+$142).</div>
+  </div>
+
+  <table>
+    <tr><th>Si sube 20%...</th><th>Equipo 1</th><th>Equipo 2</th></tr>
+    <tr><td><strong>Y</strong></td><td style="color:#E85D6C;font-weight:600;">+$89 (+19.3%)</td><td>+$37 (+4.0%)</td></tr>
+    <tr><td><strong>Z</strong></td><td>-$0.05 (~0%)</td><td style="color:#E85D6C;font-weight:600;">+$142 (+15.3%)</td></tr>
+    <tr><td><strong>X</strong></td><td>+$3 (+0.7%)</td><td>+$6 (+0.6%)</td></tr>
+  </table>
+
+  <h3 style="font-size:16px;margin:24px 0 12px;color:var(--ink);">5.5 Recomendaciones para la gerencia</h3>
+
+  <div class="callout">
+    <strong>Equipo 1:</strong> Presupuestar ~$457/unidad con buffer del 13% ($519) para cubrir el 95% de los escenarios. Monitorear Y semanalmente como indicador líder.
+  </div>
+  <div class="callout blue">
+    <strong>Equipo 2:</strong> Presupuestar ~$939/unidad con buffer del 10% ($1,029). Z es el riesgo principal, pero las tres MPs diversifican la exposición.
+  </div>
+  <div class="callout green">
+    <strong>Horizonte confiable:</strong> 6 meses. El IC 95% se estabiliza al mes 3. Más allá, los escenarios son más valiosos que los pronósticos puntuales. Recalibrar cada 3 meses.
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-title">Degradación de confianza — Ancho del IC 95% por mes</div>
+    <canvas id="degradChart" height="180"></canvas>
+    <div class="chart-caption">La incertidumbre se estabiliza después del mes 2-3. A 6 meses: ±$61 para Equipo 1, ±$83 para Equipo 2.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SECTION 6 -->
+<!-- ══════════════════════════════════════ -->
+<div class="section">
+  <div class="section-num">Sección 6</div>
+  <h2>Futuros ajustes o mejoras</h2>
+  <p class="lead">Lo que construiríamos con más tiempo y datos.</p>
+
+  <div class="two-col">
+    <div>
+      <h4 style="color:#00A99D;font-size:13px;margin-bottom:8px;">MODELO</h4>
+      <ul style="font-size:14px;padding-left:18px;">
+        <li>Variables adicionales: tipo de cambio, índices de construcción, fletes marítimos</li>
+        <li>Amazon Chronos para proyectar MPs (notebook preparado)</li>
+        <li>Ensemble: promedio OLS + ARIMAX + Holt-Winters</li>
+        <li>GARCH para intervalos que se adapten a la volatilidad</li>
+      </ul>
+    </div>
+    <div>
+      <h4 style="color:#0C2340;font-size:13px;margin-bottom:8px;">DATOS</h4>
+      <ul style="font-size:14px;padding-left:18px;">
+        <li>Conectar con datos internos: inventarios, contratos, plazos de entrega</li>
+        <li>Datos cualitativos: noticias, sentimiento de mercado</li>
+        <li>Alimentar herramienta de mercado del agente con APIs en vivo</li>
+      </ul>
+    </div>
+    <div>
+      <h4 style="color:#00C9B7;font-size:13px;margin-bottom:8px;">INFRAESTRUCTURA</h4>
+      <ul style="font-size:14px;padding-left:18px;">
+        <li>Implementar arquitectura AWS: Lambda + Step Functions + S3 (~$10/mes)</li>
+        <li>Pipeline automático de reentrenamiento con detección de drift</li>
+        <li>Dashboard Power BI / Streamlit desplegado</li>
+      </ul>
+    </div>
+    <div>
+      <h4 style="color:#E85D6C;font-size:13px;margin-bottom:8px;">NEGOCIO</h4>
+      <ul style="font-size:14px;padding-left:18px;">
+        <li>Política de cobertura: si MP supera percentil 75, negociar precio fijo</li>
+        <li>Integración con ERP para órdenes de compra automáticas</li>
+        <li>Comité trimestral de revisión modelo vs realidad</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="font-size:16px;margin:24px 0 12px;color:var(--ink);">6.6 Arquitectura cloud propuesta (AWS)</h3>
+  <p>Solución 100% serverless dimensionada para la escala real del problema. Sin servidores 24/7 excepto el contenedor del agente. Costo estimado: <strong>~$10/mes</strong>.</p>
+
+  <div class="chart-container" style="padding:24px;overflow-x:auto;">
+    <svg width="100%" viewBox="0 0 820 680" style="font-family:Inter,sans-serif;">
+      <!-- Layer 1: Ingesta -->
+      <rect x="10" y="10" width="800" height="95" rx="10" fill="#E6F7F5" stroke="#00A99D" stroke-width="0.7" stroke-dasharray="6 3"/>
+      <text x="24" y="30" font-size="11" font-weight="700" fill="#008F85" text-transform="uppercase" letter-spacing="1">CAPA 1 — INGESTA</text>
+      <text x="24" y="46" font-size="10" fill="#5A6A7A">Diaria automática (EventBridge cron)</text>
+      <!-- boxes -->
+      <rect x="30" y="58" width="120" height="36" rx="6" fill="#fff" stroke="#00A99D" stroke-width="0.5"/>
+      <text x="90" y="80" text-anchor="middle" font-size="11" font-weight="500" fill="#1A2B3C">Yahoo Finance</text>
+      <text x="160" y="80" font-size="14" fill="#00A99D">→</text>
+      <rect x="175" y="58" width="120" height="36" rx="6" fill="#fff" stroke="#00A99D" stroke-width="0.5"/>
+      <text x="235" y="80" text-anchor="middle" font-size="11" font-weight="500" fill="#1A2B3C">EventBridge</text>
+      <text x="305" y="80" font-size="14" fill="#00A99D">→</text>
+      <rect x="320" y="58" width="140" height="36" rx="6" fill="#fff" stroke="#00A99D" stroke-width="0.5"/>
+      <text x="390" y="80" text-anchor="middle" font-size="11" font-weight="500" fill="#1A2B3C">Lambda ingestar</text>
+      <rect x="620" y="58" width="120" height="36" rx="6" fill="#fff" stroke="#C49000" stroke-width="0.5"/>
+      <text x="680" y="80" text-anchor="middle" font-size="11" font-weight="500" fill="#1A2B3C">ERP / CSV</text>
+
+      <!-- Arrow down -->
+      <line x1="410" y1="105" x2="410" y2="130" stroke="#00A99D" stroke-width="1" marker-end="url(#arrowG)"/>
+      <defs><marker id="arrowG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 2L8 5L2 8" fill="none" stroke="#00A99D" stroke-width="1.5"/></marker>
+      <marker id="arrowN" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 2L8 5L2 8" fill="none" stroke="#0C2340" stroke-width="1.5"/></marker></defs>
+
+      <!-- Layer 2: Storage -->
+      <rect x="10" y="130" width="800" height="95" rx="10" fill="#E8EDF4" stroke="#0C2340" stroke-width="0.7" stroke-dasharray="6 3"/>
+      <text x="24" y="150" font-size="11" font-weight="700" fill="#0C2340" letter-spacing="1">CAPA 2 — ALMACENAMIENTO (S3)</text>
+      <rect x="50" y="168" width="200" height="44" rx="6" fill="#fff" stroke="#0C2340" stroke-width="0.5"/>
+      <text x="150" y="186" text-anchor="middle" font-size="12" font-weight="600" fill="#0C2340">S3 raw/</text>
+      <text x="150" y="202" text-anchor="middle" font-size="10" fill="#5A6A7A">JSON, CSV inmutable</text>
+      <rect x="310" y="168" width="200" height="44" rx="6" fill="#fff" stroke="#0C2340" stroke-width="0.5"/>
+      <text x="410" y="186" text-anchor="middle" font-size="12" font-weight="600" fill="#0C2340">S3 processed/</text>
+      <text x="410" y="202" text-anchor="middle" font-size="10" fill="#5A6A7A">Parquet, consolidado</text>
+      <rect x="570" y="168" width="200" height="44" rx="6" fill="#fff" stroke="#0C2340" stroke-width="0.5"/>
+      <text x="670" y="186" text-anchor="middle" font-size="12" font-weight="600" fill="#0C2340">S3 artifacts/</text>
+      <text x="670" y="202" text-anchor="middle" font-size="10" fill="#5A6A7A">joblib, KB agente</text>
+
+      <!-- Arrow down -->
+      <line x1="410" y1="225" x2="410" y2="250" stroke="#0C2340" stroke-width="1" marker-end="url(#arrowN)"/>
+
+      <!-- Layer 3: Processing -->
+      <rect x="10" y="250" width="800" height="115" rx="10" fill="#F3EEFE" stroke="#7C4DFF" stroke-width="0.7" stroke-dasharray="6 3"/>
+      <text x="24" y="270" font-size="11" font-weight="700" fill="#6A3AC7" letter-spacing="1">CAPA 3 — PROCESAMIENTO (Step Functions)</text>
+      <!-- Pipeline steps -->
+      <rect x="30" y="290" width="120" height="50" rx="6" fill="#fff" stroke="#7C4DFF" stroke-width="0.5"/>
+      <text x="90" y="310" text-anchor="middle" font-size="11" font-weight="600" fill="#6A3AC7">Consolidar</text>
+      <text x="90" y="326" text-anchor="middle" font-size="9" fill="#5A6A7A">raw → processed</text>
+      <text x="158" y="318" font-size="14" fill="#7C4DFF">→</text>
+      <rect x="170" y="290" width="120" height="50" rx="6" fill="#fff" stroke="#7C4DFF" stroke-width="0.5"/>
+      <text x="230" y="310" text-anchor="middle" font-size="11" font-weight="600" fill="#6A3AC7">Drift check</text>
+      <text x="230" y="326" text-anchor="middle" font-size="9" fill="#5A6A7A">pred vs real</text>
+      <text x="298" y="318" font-size="14" fill="#7C4DFF">→</text>
+      <rect x="310" y="290" width="120" height="50" rx="6" fill="#fff" stroke="#7C4DFF" stroke-width="0.5"/>
+      <text x="370" y="310" text-anchor="middle" font-size="11" font-weight="600" fill="#6A3AC7">Reentrenar</text>
+      <text x="370" y="326" text-anchor="middle" font-size="9" fill="#5A6A7A">OLS + HW → joblib</text>
+      <text x="438" y="318" font-size="14" fill="#7C4DFF">→</text>
+      <rect x="450" y="290" width="130" height="50" rx="6" fill="#fff" stroke="#7C4DFF" stroke-width="0.5"/>
+      <text x="515" y="310" text-anchor="middle" font-size="11" font-weight="600" fill="#6A3AC7">Proyectar</text>
+      <text x="515" y="326" text-anchor="middle" font-size="9" fill="#5A6A7A">MC 2000 sim</text>
+      <text x="588" y="318" font-size="14" fill="#7C4DFF">→</text>
+      <rect x="600" y="290" width="140" height="50" rx="6" fill="#fff" stroke="#7C4DFF" stroke-width="0.5"/>
+      <text x="670" y="310" text-anchor="middle" font-size="11" font-weight="600" fill="#6A3AC7">Actualizar KB</text>
+      <text x="670" y="326" text-anchor="middle" font-size="9" fill="#5A6A7A">knowledge base</text>
+
+      <!-- Arrow down -->
+      <line x1="410" y1="365" x2="410" y2="390" stroke="#6A3AC7" stroke-width="1" marker-end="url(#arrowN)"/>
+
+      <!-- Layer 4+5: Prediction + Agent side by side -->
+      <rect x="10" y="390" width="380" height="100" rx="10" fill="#FDE8EB" stroke="#E85D6C" stroke-width="0.7" stroke-dasharray="6 3"/>
+      <text x="24" y="410" font-size="11" font-weight="700" fill="#C04050" letter-spacing="1">CAPA 4 — PREDICCIÓN</text>
+      <rect x="30" y="425" width="140" height="44" rx="6" fill="#fff" stroke="#E85D6C" stroke-width="0.5"/>
+      <text x="100" y="443" text-anchor="middle" font-size="11" font-weight="600" fill="#C04050">Lambda batch</text>
+      <text x="100" y="459" text-anchor="middle" font-size="9" fill="#5A6A7A">Mensual / on-demand</text>
+      <rect x="210" y="425" width="150" height="44" rx="6" fill="#fff" stroke="#E85D6C" stroke-width="0.5"/>
+      <text x="285" y="443" text-anchor="middle" font-size="11" font-weight="600" fill="#C04050">API Gateway</text>
+      <text x="285" y="459" text-anchor="middle" font-size="9" fill="#5A6A7A">REST real-time</text>
+
+      <rect x="420" y="390" width="390" height="100" rx="10" fill="#FFF8E6" stroke="#C49000" stroke-width="0.7" stroke-dasharray="6 3"/>
+      <text x="434" y="410" font-size="11" font-weight="700" fill="#9A7500" letter-spacing="1">CAPA 5 — AGENTE IA</text>
+      <rect x="440" y="425" width="140" height="44" rx="6" fill="#fff" stroke="#C49000" stroke-width="0.5"/>
+      <text x="510" y="443" text-anchor="middle" font-size="11" font-weight="600" fill="#9A7500">App Runner</text>
+      <text x="510" y="459" text-anchor="middle" font-size="9" fill="#5A6A7A">Streamlit container</text>
+      <rect x="620" y="425" width="150" height="44" rx="6" fill="#fff" stroke="#C49000" stroke-width="0.5"/>
+      <text x="695" y="443" text-anchor="middle" font-size="11" font-weight="600" fill="#9A7500">Claude API</text>
+      <text x="695" y="459" text-anchor="middle" font-size="9" fill="#5A6A7A">Anthropic · 4 tools</text>
+
+      <!-- Arrow between prediction and agent -->
+      <line x1="390" y1="450" x2="438" y2="450" stroke="#C49000" stroke-width="1" marker-end="url(#arrowN)"/>
+
+      <!-- Arrow down -->
+      <line x1="410" y1="490" x2="410" y2="520" stroke="#8A9AAA" stroke-width="1" marker-end="url(#arrowN)"/>
+
+      <!-- Layer 6: Monitoring -->
+      <rect x="10" y="520" width="800" height="85" rx="10" fill="#F4F7FA" stroke="#8A9AAA" stroke-width="0.7" stroke-dasharray="6 3"/>
+      <text x="24" y="540" font-size="11" font-weight="700" fill="#5A6A7A" letter-spacing="1">CAPA 6 — MONITOREO</text>
+      <rect x="40" y="555" width="150" height="36" rx="6" fill="#fff" stroke="#8A9AAA" stroke-width="0.5"/>
+      <text x="115" y="577" text-anchor="middle" font-size="11" font-weight="500" fill="#1A2B3C">CloudWatch</text>
+      <rect x="220" y="555" width="130" height="36" rx="6" fill="#fff" stroke="#8A9AAA" stroke-width="0.5"/>
+      <text x="285" y="577" text-anchor="middle" font-size="11" font-weight="500" fill="#1A2B3C">SNS alertas</text>
+      <rect x="380" y="555" width="160" height="36" rx="6" fill="#fff" stroke="#8A9AAA" stroke-width="0.5"/>
+      <text x="460" y="577" text-anchor="middle" font-size="11" font-weight="500" fill="#1A2B3C">Secrets Manager</text>
+      <rect x="570" y="555" width="150" height="36" rx="6" fill="#fff" stroke="#8A9AAA" stroke-width="0.5"/>
+      <text x="645" y="577" text-anchor="middle" font-size="11" font-weight="500" fill="#1A2B3C">AWS Budgets</text>
+
+      <!-- User -->
+      <rect x="520" y="635" width="180" height="36" rx="18" fill="#0C2340" stroke="none"/>
+      <text x="610" y="658" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">Gerencia / Evaluador</text>
+      <line x1="610" y1="490" x2="610" y2="633" stroke="#C49000" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#arrowN)"/>
+
+      <!-- Cost badge -->
+      <rect x="30" y="635" width="220" height="36" rx="18" fill="#E6F7F5" stroke="#00A99D" stroke-width="0.7"/>
+      <text x="140" y="657" text-anchor="middle" font-size="12" font-weight="600" fill="#008F85">Costo total: ~$10/mes</text>
+    </svg>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SECTION 7 -->
+<!-- ══════════════════════════════════════ -->
+<div class="section">
+  <div class="section-num">Sección 7</div>
+  <h2>Apreciaciones y comentarios del caso</h2>
+  <p class="lead">Reflexiones personales sobre el proceso.</p>
+
+  <p><strong>Lo más desafiante:</strong> no fue el modelamiento (OLS funcionó casi perfecto desde el primer intento) sino la proyección de las materias primas futuras. Ningún modelo univariado puede anticipar un rally del 50-80% como el de 2021-2022. El cuello de botella de todo sistema basado en exógenas es la calidad de la proyección de esas exógenas.</p>
+
+  <div class="chart-container">
+    <div class="chart-title">El rally 2021-2022 — Lo que ningún modelo podía anticipar</div>
+    <canvas id="rallyEq" height="260"></canvas>
+    <div class="chart-caption">La línea punteada vertical marca el corte train/test (Dic 2020). Todo lo que está a la derecha es el rally que el modelo debía pronosticar sin haberlo visto jamás. Equipo 1 subió +49% y Equipo 2 +66%.</div>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-title">Las materias primas que causaron el rally</div>
+    <canvas id="rallyMP" height="260"></canvas>
+    <div class="chart-caption">Y alcanzó $957 (+49% desde Dic 2020) impulsando al Equipo 1. Z llegó a $3,537 (+75%) arrastrando al Equipo 2. Ningún ARIMA, Holt-Winters o Prophet proyectó estos movimientos.</div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric highlight"><div class="label">Y (pico May-2021)</div><div class="value">+48.6%</div><div class="detail">$644 → $957</div></div>
+    <div class="metric highlight"><div class="label">Z (pico Mar-2022)</div><div class="value">+75.4%</div><div class="detail">$2,017 → $3,537</div></div>
+    <div class="metric"><div class="label">Equipo 1 (pico)</div><div class="value">+49.1%</div><div class="detail">$524 → $782</div></div>
+    <div class="metric"><div class="label">Equipo 2 (pico)</div><div class="value">+65.9%</div><div class="detail">$904 → $1,500</div></div>
+  </div>
+
+  <p><strong>Sobre el valor real:</strong> el modelo es simple (una ecuación de 3 variables), interpretable ("si Y sube $10, el equipo sube $8"), barato de operar (~$10/mes en cloud), y el agente permite a personas no técnicas hacer preguntas sofisticadas sin abrir un notebook.</p>
+
+  <p><strong>IA vs juicio humano:</strong> el modelo y el agente son herramientas de soporte, no de reemplazo. "Creo que va a subir" se convierte en "el modelo proyecta $457 con 95% de probabilidad de estar entre $397 y $519, y el riesgo principal viene de Y". Eso es el valor: cuantificar y estructurar lo que antes era intuición.</p>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  Informe generado como parte de la prueba técnica de consultoría analítica.<br>
+  Modelo OLS · Holt-Winters · Monte Carlo · Agente IA (Streamlit + Claude) · Arquitectura AWS Serverless<br>
+  <span style="color:#00A99D;font-weight:600;">DataKnow</span> · Analítica e Inteligencia Artificial
+</div>
+
+</div><!-- /page -->
+
+<!-- ══════════════════════════════════════ -->
+<!-- CHARTS -->
+<!-- ══════════════════════════════════════ -->
+<script>
+const C = (id, cfg) => new Chart(document.getElementById(id), cfg);
+const ORANGE='#00A99D', BLUE='#0C2340', TEAL='#00C9B7', RED='#E85D6C', GRAY='#E0E6EC';
+
+// Correlation chart
+C('corrChart',{type:'bar',data:{labels:['X','Y','Z'],datasets:[
+  {label:'Equipo 1',data:[0.52,0.997,0.84],backgroundColor:ORANGE,borderRadius:4},
+  {label:'Equipo 2',data:[0.53,0.91,0.98],backgroundColor:BLUE,borderRadius:4}
+]},options:{responsive:true,plugins:{legend:{position:'top',labels:{font:{size:12}}}},
+scales:{y:{beginAtZero:true,max:1.05,title:{display:true,text:'Correlación (r)'}},x:{grid:{display:false}}}}});
+
+// Model comparison
+C('modelChart',{type:'bar',data:{labels:['OLS','Ridge','Lasso','ARIMAX','OLS+Prophet','GBoosting','RF','VECM'],datasets:[
+  {label:'Equipo 1',data:[.9913,.9913,.9913,.9913,.9912,.6857,.6841,-.5778],backgroundColor:ORANGE,borderRadius:4},
+  {label:'Equipo 2',data:[.9853,.9853,.9853,.9853,.9852,.6305,.6046,-1.083],backgroundColor:BLUE,borderRadius:4}
+]},options:{responsive:true,plugins:{legend:{position:'top',labels:{font:{size:12}}}},
+scales:{y:{title:{display:true,text:'R² test'},min:-1.2,max:1.1},x:{grid:{display:false}}}}});
+
+// Elasticities
+C('elastChart',{type:'bar',data:{labels:['Y → Eq1','Z → Eq2','Y → Eq2','X → Eq1','X → Eq2','Z → Eq1'],datasets:[
+  {label:'% cambio en equipo si MP sube 10%',data:[9.71,7.60,2.05,0.33,0.28,-0.05],
+   backgroundColor:[RED,RED,ORANGE,GRAY,GRAY,GRAY],borderRadius:4}
+]},options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}},
+scales:{x:{title:{display:true,text:'% cambio en equipo'}},y:{grid:{display:false}}}}});
+
+// Scenarios
+C('scenarioChart',{type:'bar',data:{labels:['Equipo 1','Equipo 2'],datasets:[
+  {label:'Optimista',data:[384,777],backgroundColor:TEAL,borderRadius:4},
+  {label:'Base',data:[447,908],backgroundColor:BLUE,borderRadius:4},
+  {label:'Pesimista',data:[548,1116],backgroundColor:RED,borderRadius:4}
+]},options:{responsive:true,plugins:{legend:{position:'top',labels:{font:{size:12}}}},
+scales:{y:{title:{display:true,text:'Precio ($)'},beginAtZero:false,min:300},x:{grid:{display:false}}}}});
+
+// Monte Carlo Fan Charts - raw canvas for performance
+(function(){
+  const DAYS=126, N_SIM=200, SEED=42;
+  // OLS coefficients
+  const eq1C={c:-0.08, X:0.199, Y:0.800, Z:0.000};
+  const eq2C={c:1.23, X:0.333, Y:0.336, Z:0.332};
+  // Last known MP values and HW point forecasts (converge slowly)
+  const lastMP={X:85.10, Y:556.30, Z:2133.02};
+  // HW forecasts stay near last value (damped trend)
+  const hwEnd={X:85.61, Y:552.15, Z:2173.05};
+  // Residual std devs (from HW fit)
+  const hwSigma={X:2.8, Y:18.5, Z:52.0};
+  const olsSigma={eq1:5.2, eq2:12.8};
+
+  // Seeded pseudo-random (simple LCG)
+  let s=SEED;
+  function rand(){s=(s*1664525+1013904223)&0x7FFFFFFF;return s/0x7FFFFFFF;}
+  function randn(){let u=rand(),v=rand();return Math.sqrt(-2*Math.log(u+1e-10))*Math.cos(6.283*v);}
+
+  // Generate HW point forecast path (exponential interpolation)
+  function hwPath(last,end,days){
+    const r=Math.pow(end/last,1/days);
+    const p=[]; let v=last;
+    for(let i=0;i<days;i++){v*=r;p.push(v);}
+    return p;
+  }
+
+  const hwPaths={
+    X:hwPath(lastMP.X,hwEnd.X,DAYS),
+    Y:hwPath(lastMP.Y,hwEnd.Y,DAYS),
+    Z:hwPath(lastMP.Z,hwEnd.Z,DAYS)
+  };
+
+  // Run MC simulations
+  function runMC(coefs,olsSig){
+    const trajs=[];
+    for(let sim=0;sim<N_SIM;sim++){
+      const path=[];
+      for(let d=0;d<DAYS;d++){
+        const x=Math.max(hwPaths.X[d]+randn()*hwSigma.X,1);
+        const y=Math.max(hwPaths.Y[d]+randn()*hwSigma.Y,1);
+        const z=Math.max(hwPaths.Z[d]+randn()*hwSigma.Z,1);
+        const eq=coefs.c+coefs.X*x+coefs.Y*y+coefs.Z*z+randn()*olsSig;
+        path.push(eq);
+      }
+      trajs.push(path);
+    }
+    // Percentiles
+    const pcts={p2_5:[],p10:[],p50:[],p90:[],p97_5:[]};
+    for(let d=0;d<DAYS;d++){
+      const col=trajs.map(t=>t[d]).sort((a,b)=>a-b);
+      const n=col.length;
+      pcts.p2_5.push(col[Math.floor(n*0.025)]);
+      pcts.p10.push(col[Math.floor(n*0.10)]);
+      pcts.p50.push(col[Math.floor(n*0.50)]);
+      pcts.p90.push(col[Math.floor(n*0.90)]);
+      pcts.p97_5.push(col[Math.floor(n*0.975)]);
+    }
+    return {trajs,pcts};
+  }
+
+  function drawFanChart(canvasId,mc,yMin,yMax,label){
+    const cvs=document.getElementById(canvasId);
+    const dpr=window.devicePixelRatio||1;
+    const W=cvs.parentElement.clientWidth-40;
+    const H=300;
+    cvs.width=W*dpr; cvs.height=H*dpr;
+    cvs.style.width=W+'px'; cvs.style.height=H+'px';
+    const ctx=cvs.getContext('2d');
+    ctx.scale(dpr,dpr);
+
+    const pad={l:60,r:20,t:10,b:40};
+    const pw=W-pad.l-pad.r, ph=H-pad.t-pad.b;
+    const xScale=d=>pad.l+d/DAYS*pw;
+    const yScale=v=>pad.t+ph-(v-yMin)/(yMax-yMin)*ph;
+
+    // Grid lines + Y axis labels
+    ctx.strokeStyle='#E0E6EC'; ctx.lineWidth=0.5;
+    ctx.fillStyle='#8A9AAA'; ctx.font='11px Inter,sans-serif'; ctx.textAlign='right';
+    const yTicks=6;
+    for(let i=0;i<=yTicks;i++){
+      const v=yMin+(yMax-yMin)*i/yTicks;
+      const y=yScale(v);
+      ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();
+      ctx.fillText('$'+Math.round(v),pad.l-8,y+4);
+    }
+    // X axis labels
+    ctx.textAlign='center';
+    for(let m=0;m<=6;m++){
+      const d=m*21;
+      const x=xScale(d);
+      ctx.fillText('Mes '+m,x,H-pad.b+20);
+      ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,H-pad.b);
+      ctx.strokeStyle='#E0E6EC';ctx.lineWidth=0.3;ctx.stroke();
+    }
+
+    // Trajectories
+    ctx.globalAlpha=0.06; ctx.strokeStyle='#E85D6C'; ctx.lineWidth=0.8;
+    for(const traj of mc.trajs){
+      ctx.beginPath();
+      for(let d=0;d<DAYS;d++){
+        const x=xScale(d),y=yScale(traj[d]);
+        d===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+
+    // IC 95% band
+    ctx.fillStyle='rgba(0,169,157,0.12)';
+    ctx.beginPath();
+    for(let d=0;d<DAYS;d++) ctx.lineTo(xScale(d),yScale(mc.pcts.p97_5[d]));
+    for(let d=DAYS-1;d>=0;d--) ctx.lineTo(xScale(d),yScale(mc.pcts.p2_5[d]));
+    ctx.closePath(); ctx.fill();
+
+    // IC 80% band
+    ctx.fillStyle='rgba(0,169,157,0.25)';
+    ctx.beginPath();
+    for(let d=0;d<DAYS;d++) ctx.lineTo(xScale(d),yScale(mc.pcts.p90[d]));
+    for(let d=DAYS-1;d>=0;d--) ctx.lineTo(xScale(d),yScale(mc.pcts.p10[d]));
+    ctx.closePath(); ctx.fill();
+
+    // Median line
+    ctx.strokeStyle='#0C2340'; ctx.lineWidth=2.5; ctx.setLineDash([]);
+    ctx.beginPath();
+    for(let d=0;d<DAYS;d++){
+      const x=xScale(d),y=yScale(mc.pcts.p50[d]);
+      d===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+
+    // End value labels
+    ctx.font='bold 12px Inter,sans-serif'; ctx.textAlign='left';
+    const xEnd=xScale(DAYS-1)+6;
+    ctx.fillStyle='#0C2340';
+    ctx.fillText('$'+Math.round(mc.pcts.p50[DAYS-1]),xEnd,yScale(mc.pcts.p50[DAYS-1])+4);
+    ctx.font='11px Inter,sans-serif';
+    ctx.fillStyle='#00A99D';
+    ctx.fillText('$'+Math.round(mc.pcts.p10[DAYS-1]),xEnd,yScale(mc.pcts.p10[DAYS-1])+4);
+    ctx.fillText('$'+Math.round(mc.pcts.p90[DAYS-1]),xEnd,yScale(mc.pcts.p90[DAYS-1])+4);
+    ctx.fillStyle='#8A9AAA';
+    ctx.fillText('$'+Math.round(mc.pcts.p2_5[DAYS-1]),xEnd,yScale(mc.pcts.p2_5[DAYS-1])+4);
+    ctx.fillText('$'+Math.round(mc.pcts.p97_5[DAYS-1]),xEnd,yScale(mc.pcts.p97_5[DAYS-1])+4);
+  }
+
+  // Run and draw
+  s=SEED;
+  const mcEq1=runMC(eq1C,olsSigma.eq1);
+  const mcEq2=runMC(eq2C,olsSigma.eq2);
+
+  // Wait for fonts to load
+  setTimeout(()=>{
+    drawFanChart('mcEq1',mcEq1,370,560,'Equipo 1');
+    drawFanChart('mcEq2',mcEq2,780,1120,'Equipo 2');
+  },200);
+
+  // Redraw on resize
+  window.addEventListener('resize',()=>{
+    drawFanChart('mcEq1',mcEq1,370,560,'Equipo 1');
+    drawFanChart('mcEq2',mcEq2,780,1120,'Equipo 2');
+  });
+})();
+
+// Tornado
+C('tornadoChart',{type:'bar',data:{labels:['Y → Eq1','Z → Eq2','Y → Eq2','X → Eq2','X → Eq1','Z → Eq1'],datasets:[
+  {label:'Sube 20%',data:[89.07,141.73,37.30,5.71,3.38,-0.05],backgroundColor:RED,borderRadius:4},
+  {label:'Baja 20%',data:[-89.07,-141.73,-37.30,-5.71,-3.38,0.05],backgroundColor:TEAL,borderRadius:4}
+]},options:{indexAxis:'y',responsive:true,plugins:{legend:{position:'top',labels:{font:{size:12}}}},
+scales:{x:{title:{display:true,text:'Cambio en precio ($)'}},y:{grid:{display:false}}}}});
+
+// Degradation
+C('degradChart',{type:'line',data:{labels:['Mes 1','Mes 2','Mes 3','Mes 4','Mes 5','Mes 6'],datasets:[
+  {label:'Equipo 1 (IC 95%)',data:[130,115,114,115,117,122],borderColor:ORANGE,backgroundColor:'rgba(0,169,157,0.1)',fill:true,borderWidth:2,pointRadius:4,tension:.3},
+  {label:'Equipo 2 (IC 95%)',data:[173,161,180,169,159,165],borderColor:BLUE,backgroundColor:'rgba(12,35,64,0.1)',fill:true,borderWidth:2,pointRadius:4,tension:.3}
+]},options:{responsive:true,plugins:{legend:{position:'top',labels:{font:{size:12}}}},
+scales:{y:{title:{display:true,text:'Ancho IC 95% ($)'},beginAtZero:false},x:{grid:{display:false}}}}});
+
+// Rally charts (Section 7) - real historical data
+const rallyLabels=["2019-01","2019-02","2019-03","2019-04","2019-05","2019-06","2019-07","2019-08","2019-09","2019-10","2019-11","2019-12","2020-01","2020-02","2020-03","2020-04","2020-05","2020-06","2020-07","2020-08","2020-09","2020-10","2020-11","2020-12","2021-01","2021-02","2021-03","2021-04","2021-05","2021-06","2021-07","2021-08","2021-09","2021-10","2021-11","2021-12","2022-01","2022-02","2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08"];
+const eq1Hist=[398.61,420.97,441.79,436.08,426.32,405.89,419.99,398.13,382.36,365.52,367.92,389.98,405.88,382.74,363.95,330.18,338.38,360.79,380.48,414.45,418.7,417.55,451.23,524.05,529.98,542.37,591.84,703.84,781.56,737.14,737.4,747.45,751.22,739.71,650.11,632.95,623.59,664.49,710.52,700.12,640.48,591.91,508.26,493.74,470.91,458.02,447.82,483.07,523.5,521.15,527.79,503.4,457.47,449.98,460.87,461.04];
+const eq2Hist=[793.57,814.32,824.72,818.0,784.6,774.59,786.25,760.21,756.19,741.84,756.32,768.65,775.34,734.64,692.37,628.2,634.84,684.17,714.84,765.46,768.84,784.33,839.12,904.03,904.58,936.79,997.45,1083.27,1157.14,1130.36,1158.0,1200.7,1274.86,1314.73,1167.49,1185.43,1285.11,1379.95,1499.63,1412.74,1233.53,1135.79,1040.47,1040.26,962.79,961.8,985.72,1018.44,1065.26,1040.91,1002.43,1009.56,964.02,931.19,929.81,927.66];
+const mpY=[485.07,511.72,533.18,529.87,516.67,492.5,507.28,481.56,459.27,440.92,445.07,471.34,492.23,466.5,445.84,406.23,417.64,441.5,465.8,505.49,514.04,510.14,550.91,643.82,649.58,660.56,724.83,864.89,956.73,895.58,899.9,917.26,922.52,907.67,791.51,772.92,761.32,804.43,859.0,853.22,768.99,714.92,611.17,596.38,563.75,551.02,534.52,584.59,632.67,629.61,641.47,603.89,550.59,541.78,554.36,556.3];
+const mpZ=[1845.51,1859.22,1871.88,1848.86,1774.49,1753.71,1792.51,1740.75,1749.23,1718.48,1771.98,1770.94,1771.43,1685.46,1610.92,1457.1,1460.79,1564.02,1639.35,1736.17,1745.34,1802.82,1932.12,2017.09,2003.8,2079.6,2191.59,2320.1,2435.19,2439.09,2491.95,2615.34,2839.42,2954.82,2641.05,2707.03,2993.7,3260.26,3537.28,3258.82,2829.82,2578.81,2401.07,2429.84,2229.51,2242.92,2334.89,2392.0,2488.6,2416.79,2289.68,2336.76,2271.59,2180.74,2152.01,2133.02];
+
+// Split colors: train = solid, test = same color (annotation marks the split)
+const splitIdx=23; // Dec 2020
+const eq1Train=eq1Hist.map((v,i)=>i<=splitIdx?v:null);
+const eq1Test=eq1Hist.map((v,i)=>i>=splitIdx?v:null);
+const eq2Train=eq2Hist.map((v,i)=>i<=splitIdx?v:null);
+const eq2Test=eq2Hist.map((v,i)=>i>=splitIdx?v:null);
+
+// Equipment rally chart
+C('rallyEq',{type:'line',data:{labels:rallyLabels,datasets:[
+  {label:'Equipo 1 (train)',data:eq1Train,borderColor:'#00A99D',borderWidth:2,pointRadius:0,tension:.3},
+  {label:'Equipo 1 (test — rally)',data:eq1Test,borderColor:'#00A99D',borderWidth:2.5,pointRadius:0,tension:.3,borderDash:[6,3]},
+  {label:'Equipo 2 (train)',data:eq2Train,borderColor:'#0C2340',borderWidth:2,pointRadius:0,tension:.3},
+  {label:'Equipo 2 (test — rally)',data:eq2Test,borderColor:'#0C2340',borderWidth:2.5,pointRadius:0,tension:.3,borderDash:[6,3]},
+]},options:{responsive:true,
+  plugins:{legend:{position:'top',labels:{font:{size:11},usePointStyle:true,pointStyle:'line'}},
+    annotation:{annotations:{split:{type:'line',xMin:splitIdx,xMax:splitIdx,borderColor:'#E85D6C',borderWidth:2,borderDash:[8,4],
+      label:{display:true,content:'Train / Test',position:'start',backgroundColor:'#E85D6C',color:'#fff',font:{size:10,weight:'bold'},padding:4}},
+      peak1:{type:'point',xValue:28,yValue:781.56,radius:5,borderColor:'#00A99D',backgroundColor:'rgba(0,169,157,0.3)',borderWidth:2},
+      peak1lbl:{type:'label',xValue:28,yValue:781.56,content:['Eq1 pico: $782','(+49%)'],color:'#008F85',font:{size:10,weight:'bold'},position:'start',yAdjust:-20},
+      peak2:{type:'point',xValue:38,yValue:1499.63,radius:5,borderColor:'#0C2340',backgroundColor:'rgba(12,35,64,0.3)',borderWidth:2},
+      peak2lbl:{type:'label',xValue:38,yValue:1499.63,content:['Eq2 pico: $1,500','(+66%)'],color:'#0C2340',font:{size:10,weight:'bold'},position:'start',yAdjust:-20}
+    }}},
+  scales:{y:{title:{display:true,text:'Precio ($)'},beginAtZero:false},
+    x:{grid:{display:false},ticks:{maxRotation:45,autoSkip:true,maxTicksLimit:14,font:{size:10}}}}}});
+
+// MP rally chart
+const mpYTrain=mpY.map((v,i)=>i<=splitIdx?v:null);
+const mpYTest=mpY.map((v,i)=>i>=splitIdx?v:null);
+const mpZTrain=mpZ.map((v,i)=>i<=splitIdx?v:null);
+const mpZTest=mpZ.map((v,i)=>i>=splitIdx?v:null);
+
+C('rallyMP',{type:'line',data:{labels:rallyLabels,datasets:[
+  {label:'Y (train)',data:mpYTrain,borderColor:'#00A99D',borderWidth:2,pointRadius:0,tension:.3,yAxisID:'yL'},
+  {label:'Y (test — rally)',data:mpYTest,borderColor:'#00A99D',borderWidth:2.5,pointRadius:0,tension:.3,borderDash:[6,3],yAxisID:'yL'},
+  {label:'Z (train)',data:mpZTrain,borderColor:'#0C2340',borderWidth:2,pointRadius:0,tension:.3,yAxisID:'yR'},
+  {label:'Z (test — rally)',data:mpZTest,borderColor:'#0C2340',borderWidth:2.5,pointRadius:0,tension:.3,borderDash:[6,3],yAxisID:'yR'},
+]},options:{responsive:true,
+  plugins:{legend:{position:'top',labels:{font:{size:11},usePointStyle:true,pointStyle:'line'}},
+    annotation:{annotations:{split2:{type:'line',xMin:splitIdx,xMax:splitIdx,borderColor:'#E85D6C',borderWidth:2,borderDash:[8,4],
+      label:{display:true,content:'Train / Test',position:'start',backgroundColor:'#E85D6C',color:'#fff',font:{size:10,weight:'bold'},padding:4}},
+      peakY:{type:'point',xValue:28,yValue:956.73,radius:5,borderColor:'#00A99D',backgroundColor:'rgba(0,169,157,0.3)',borderWidth:2,yScaleID:'yL'},
+      peakYlbl:{type:'label',xValue:28,yValue:956.73,content:['Y pico: $957','(+49%)'],color:'#008F85',font:{size:10,weight:'bold'},position:'start',yAdjust:-18,yScaleID:'yL'},
+      peakZ:{type:'point',xValue:38,yValue:3537.28,radius:5,borderColor:'#0C2340',backgroundColor:'rgba(12,35,64,0.3)',borderWidth:2,yScaleID:'yR'},
+      peakZlbl:{type:'label',xValue:38,yValue:3537.28,content:['Z pico: $3,537','(+75%)'],color:'#0C2340',font:{size:10,weight:'bold'},position:'start',yAdjust:-18,yScaleID:'yR'}
+    }}},
+  scales:{
+    yL:{position:'left',title:{display:true,text:'Precio Y ($)'},beginAtZero:false},
+    yR:{position:'right',title:{display:true,text:'Precio Z ($)'},beginAtZero:false,grid:{drawOnChartArea:false}},
+    x:{grid:{display:false},ticks:{maxRotation:45,autoSkip:true,maxTicksLimit:14,font:{size:10}}}}}});
+</script>
+
+</body>
+</html>

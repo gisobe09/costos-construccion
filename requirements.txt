@@ -1,0 +1,30 @@
+# Gestión de Costos Operativos — Dependencias del proyecto
+# pip install -r requirements.txt
+
+# Análisis de datos
+pandas>=2.0.0
+numpy>=1.24.0
+scipy>=1.10.0
+
+# Modelamiento estadístico
+statsmodels>=0.14.0
+scikit-learn>=1.3.0
+
+# Series de tiempo
+prophet>=1.1.4
+
+# Visualización
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# Notebooks
+jupyter>=1.0.0
+nbformat>=5.9.0
+
+# Agente de IA (opcional — solo si ejecutas el agente)
+# streamlit>=1.30.0
+# anthropic>=0.39.0
+
+# Amazon Chronos (opcional — solo notebook 04)
+# chronos-forecasting
+# torch

@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2024-01-15T00:00:00.000Z" agent="Claude" version="22.1.0">
+  <diagram id="arch-aws" name="Arquitectura AWS">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- ═══════════════════════════════════════ -->
+        <!-- TÍTULO -->
+        <!-- ═══════════════════════════════════════ -->
+        <mxCell id="title" value="&lt;b&gt;Arquitectura Cloud — Gestión de Costos Operativos&lt;/b&gt;&lt;br&gt;AWS Serverless | OLS + Holt-Winters + Monte Carlo | Agente IA" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="400" y="20" width="500" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════ -->
+        <!-- CAPA 1: INGESTA -->
+        <!-- ═══════════════════════════════════════ -->
+        <mxCell id="layer1" value="CAPA 1 — INGESTA DE DATOS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F5EC;strokeColor=#059669;fontSize=11;fontStyle=1;verticalAlign=top;spacingTop=5;dashed=1;dashPattern=8 4;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="1220" height="130" as="geometry"/>
+        </mxCell>
+
+        <!-- Yahoo Finance -->
+        <mxCell id="yahoo" value="Yahoo Finance&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;API REST (diaria)&lt;/font&gt;" style="shape=cloud;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="120" width="150" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- ERP -->
+        <mxCell id="erp" value="ERP / CSV&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;Equipos (manual)&lt;/font&gt;" style="shape=cloud;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="120" width="150" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="erp_real" value="ERP / CSV&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;Precios equipos&lt;/font&gt;" style="shape=cloud;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="120" width="150" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- EventBridge -->
+        <mxCell id="eventbridge" value="Amazon&lt;br&gt;EventBridge&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;Cron diario 6pm&lt;/font&gt;" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.eventbridge;" vertex="1" parent="1">
+          <mxGeometry x="310" y="125" width="60" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- Lambda Ingestar -->
+        <mxCell id="lambda_ingest" value="Lambda&lt;br&gt;&lt;b&gt;ingestar_MPs&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;yfinance → S3&lt;/font&gt;" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" vertex="1" parent="1">
+          <mxGeometry x="480" y="125" width="60" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- Lambda Upload -->
+        <mxCell id="lambda_upload" value="Lambda&lt;br&gt;&lt;b&gt;trigger_upload&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;S3 PutObject&lt;/font&gt;" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" vertex="1" parent="1">
+          <mxGeometry x="880" y="125" width="60" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- Flechas ingesta -->
+        <mxCell id="arr1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#059669;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="yahoo" target="eventbridge">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="arr2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#059669;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="eventbridge" target="lambda_ingest">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="arr_erp" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="erp_real" target="lambda_upload">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════ -->
+        <!-- CAPA 2: ALMACENAMIENTO S3 -->
+        <!-- ═══════════════════════════════════════ -->
+        <mxCell id="layer2" value="CAPA 2 — ALMACENAMIENTO (Amazon S3)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E6F0FA;strokeColor=#2563eb;fontSize=11;fontStyle=1;verticalAlign=top;spacingTop=5;dashed=1;dashPattern=8 4;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="260" width="1220" height="120" as="geometry"/>
+        </mxCell>
+
+        <!-- S3 Raw -->
+        <mxCell id="s3_raw" value="&lt;b&gt;S3 raw/&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;JSON, CSV&lt;br&gt;Datos inmutables&lt;/font&gt;" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="1">
+          <mxGeometry x="160" y="285" width="55" height="55" as="geometry"/>
+        </mxCell>
+
+        <!-- S3 Processed -->
+        <mxCell id="s3_proc" value="&lt;b&gt;S3 processed/&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;Parquet&lt;br&gt;Dataset consolidado&lt;/font&gt;" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="1">
+          <mxGeometry x="530" y="285" width="55" height="55" as="geometry"/>
+        </mxCell>
+
+        <!-- S3 Artifacts -->
+        <mxCell id="s3_art" value="&lt;b&gt;S3 artifacts/&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;joblib, JSON&lt;br&gt;Modelos + KB agente&lt;/font&gt;" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#3F8624;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="1">
+          <mxGeometry x="900" y="285" width="55" height="55" as="geometry"/>
+        </mxCell>
+
+        <!-- Flechas Lambda → S3 -->
+        <mxCell id="arr_l2s" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2563eb;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="lambda_ingest" target="s3_raw">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="arr_u2s" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="lambda_upload" target="s3_raw">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════ -->
+        <!-- CAPA 3: PROCESAMIENTO -->
+        <!-- ═══════════════════════════════════════ -->
+        <mxCell id="layer3" value="CAPA 3 — PROCESAMIENTO (Step Functions + Lambda)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3EEFE;strokeColor=#7C3AED;fontSize=11;fontStyle=1;verticalAlign=top;spacingTop=5;dashed=1;dashPattern=8 4;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="420" width="1220" height="140" as="geometry"/>
+        </mxCell>
+
+        <!-- Step Functions -->
+        <mxCell id="stepfn" value="Step&lt;br&gt;Functions&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;Orquestador&lt;/font&gt;" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.step_functions;" vertex="1" parent="1">
+          <mxGeometry x="80" y="460" width="50" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Pipeline steps -->
+        <mxCell id="step1" value="&lt;b&gt;Consolidar&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#666&quot; style=&quot;font-size:10px;&quot;&gt;Raw → Processed&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8DAFF;strokeColor=#7C3AED;fontSize=11;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="200" y="462" width="130" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="step2" value="&lt;b&gt;Verificar drift&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#666&quot; style=&quot;font-size:10px;&quot;&gt;Pred vs Real&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8DAFF;strokeColor=#7C3AED;fontSize=11;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="370" y="462" width="130" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="step3" value="&lt;b&gt;Reentrenar&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#666&quot; style=&quot;font-size:10px;&quot;&gt;OLS + HW → joblib&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8DAFF;strokeColor=#7C3AED;fontSize=11;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="540" y="462" width="140" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="step4" value="&lt;b&gt;Proyectar&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#666&quot; style=&quot;font-size:10px;&quot;&gt;MC 2000 sim → Parquet&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8DAFF;strokeColor=#7C3AED;fontSize=11;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="720" y="462" width="155" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="step5" value="&lt;b&gt;Actualizar KB&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#666&quot; style=&quot;font-size:10px;&quot;&gt;Knowledge base agente&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8DAFF;strokeColor=#7C3AED;fontSize=11;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="920" y="462" width="150" height="46" as="geometry"/>
+        </mxCell>
+
+        <!-- Flechas pipeline -->
+        <mxCell id="p1" style="rounded=1;strokeColor=#7C3AED;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="stepfn" target="step1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="p2" style="rounded=1;strokeColor=#7C3AED;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="step1" target="step2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="p3" style="rounded=1;strokeColor=#7C3AED;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="step2" target="step3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="p4" style="rounded=1;strokeColor=#7C3AED;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="step3" target="step4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="p5" style="rounded=1;strokeColor=#7C3AED;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="step4" target="step5"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Flechas S3 → Pipeline -->
+        <mxCell id="s2p1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#3F8624;strokeWidth=1;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1" source="s3_raw" target="step1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="s2p2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#3F8624;strokeWidth=1;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1" source="s3_proc" target="step3"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Pipeline → S3 -->
+        <mxCell id="p2s1" value="Parquet" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2563eb;strokeWidth=1;endArrow=block;endFill=1;dashed=1;fontSize=9;fontColor=#666;" edge="1" parent="1" source="step1" target="s3_proc"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="265" y="440"/><mxPoint x="557" y="440"/></Array></mxGeometry></mxCell>
+        <mxCell id="p2s2" value="joblib" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2563eb;strokeWidth=1;endArrow=block;endFill=1;dashed=1;fontSize=9;fontColor=#666;" edge="1" parent="1" source="step3" target="s3_art"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="610" y="530"/><mxPoint x="927" y="530"/></Array></mxGeometry></mxCell>
+
+        <!-- ═══════════════════════════════════════ -->
+        <!-- CAPA 4: PREDICCIÓN -->
+        <!-- ═══════════════════════════════════════ -->
+        <mxCell id="layer4" value="CAPA 4 — SERVICIO DE PREDICCIÓN" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF0E6;strokeColor=#D85A30;fontSize=11;fontStyle=1;verticalAlign=top;spacingTop=5;dashed=1;dashPattern=8 4;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="600" width="500" height="130" as="geometry"/>
+        </mxCell>
+
+        <!-- Lambda Batch -->
+        <mxCell id="lambda_batch" value="Lambda&lt;br&gt;&lt;b&gt;batch_predict&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;Mensual / on-demand&lt;/font&gt;" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" vertex="1" parent="1">
+          <mxGeometry x="100" y="640" width="50" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- API Gateway -->
+        <mxCell id="apigw" value="API Gateway&lt;br&gt;&lt;b&gt;/predict&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;REST real-time&lt;/font&gt;" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;" vertex="1" parent="1">
+          <mxGeometry x="340" y="640" width="50" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════ -->
+        <!-- CAPA 5: AGENTE IA -->
+        <!-- ═══════════════════════════════════════ -->
+        <mxCell id="layer5" value="CAPA 5 — AGENTE DE IA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E6;strokeColor=#D97706;fontSize=11;fontStyle=1;verticalAlign=top;spacingTop=5;dashed=1;dashPattern=8 4;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="580" y="600" width="680" height="130" as="geometry"/>
+        </mxCell>
+
+        <!-- App Runner -->
+        <mxCell id="apprunner" value="App Runner&lt;br&gt;&lt;b&gt;Streamlit&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;0.25 vCPU, auto-scale&lt;/font&gt;" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.app_runner;" vertex="1" parent="1">
+          <mxGeometry x="660" y="640" width="50" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Claude API -->
+        <mxCell id="claude" value="&lt;b&gt;Claude API&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;Anthropic&lt;br&gt;Function calling + 4 tools&lt;/font&gt;" style="shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="830" y="625" width="170" height="90" as="geometry"/>
+        </mxCell>
+
+        <!-- Secrets Manager -->
+        <mxCell id="secrets" value="Secrets&lt;br&gt;Manager&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;API Keys&lt;/font&gt;" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#DD344C;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.secrets_manager;" vertex="1" parent="1">
+          <mxGeometry x="1090" y="640" width="50" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Flechas agente -->
+        <mxCell id="a2c" style="rounded=1;strokeColor=#D97706;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="apprunner" target="claude"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a2s" style="rounded=1;strokeColor=#DD344C;strokeWidth=1;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1" source="apprunner" target="secrets"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a2s3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#3F8624;strokeWidth=1;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1" source="s3_art" target="apprunner"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ═══════════════════════════════════════ -->
+        <!-- CAPA 6: MONITOREO -->
+        <!-- ═══════════════════════════════════════ -->
+        <mxCell id="layer6" value="CAPA 6 — MONITOREO Y OBSERVABILIDAD" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F0EC;strokeColor=#888;fontSize=11;fontStyle=1;verticalAlign=top;spacingTop=5;dashed=1;dashPattern=8 4;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="780" width="1220" height="110" as="geometry"/>
+        </mxCell>
+
+        <!-- CloudWatch -->
+        <mxCell id="cw" value="CloudWatch&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;Logs, métricas, dashboard&lt;/font&gt;" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch;" vertex="1" parent="1">
+          <mxGeometry x="180" y="810" width="50" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- SNS -->
+        <mxCell id="sns" value="SNS&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;Alertas email&lt;br&gt;Drift / fallos&lt;/font&gt;" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sns;" vertex="1" parent="1">
+          <mxGeometry x="480" y="810" width="50" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Budgets -->
+        <mxCell id="budgets" value="AWS Budgets&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;Alerta &amp;gt; $100/mes&lt;/font&gt;" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cost_explorer;" vertex="1" parent="1">
+          <mxGeometry x="780" y="810" width="50" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- CloudTrail -->
+        <mxCell id="trail" value="CloudTrail&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;Auditoría API&lt;/font&gt;" style="outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudtrail;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="810" width="50" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- ═══════════════════════════════════════ -->
+        <!-- USUARIO -->
+        <!-- ═══════════════════════════════════════ -->
+        <mxCell id="user" value="&lt;b&gt;Gerencia / Evaluador&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;Consultas vía chat&lt;/font&gt;" style="shape=mxgraph.aws4.users;html=1;verticalLabelPosition=bottom;verticalAlign=top;align=center;fontSize=12;fillColor=#D45B07;fontColor=#232F3E;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="660" y="770" width="50" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="u2a" style="rounded=1;strokeColor=#D97706;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="user" target="apprunner"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ═══════════════════════════════════════ -->
+        <!-- COSTO ESTIMADO -->
+        <!-- ═══════════════════════════════════════ -->
+        <mxCell id="cost" value="💰 Costo estimado: ~$10/mes&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;Serverless puro | Sin servidores 24/7 | Free tier primer año&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fff0;strokeColor=#059669;fontSize=13;fontStyle=1;arcSize=15;" vertex="1" parent="1">
+          <mxGeometry x="40" y="930" width="400" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Roadmap -->
+        <mxCell id="roadmap" value="📅 MVP: 2 sem | Automatización: +2 sem | Madurez: mes 2+&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#666&quot;&gt;Lambda + S3 → Step Functions → Drift monitoring + MLflow&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0f0ff;strokeColor=#7C3AED;fontSize=13;fontStyle=1;arcSize=15;" vertex="1" parent="1">
+          <mxGeometry x="480" y="930" width="420" height="50" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

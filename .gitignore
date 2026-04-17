@@ -1,0 +1,31 @@
+# Datos (confidenciales)
+data/*.csv
+data/*.xlsx
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+*.egg-info/
+
+# Entornos virtuales
+venv/
+env/
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Modelos serializados (pesados)
+*.joblib
+*.pkl
+*.h5
+
+# Logs
+*.log
