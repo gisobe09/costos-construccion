@@ -64,7 +64,7 @@ Solución analítica end-to-end para anticipar costos de equipos de construcció
 
 ### 1. Clonar el repositorio
 ```bash
-git clone https://github.com/[usuario]/costos-construccion.git
+git clone https://github.com/gisobe09/costos-construccion.git
 cd costos-construccion
 ```
 
